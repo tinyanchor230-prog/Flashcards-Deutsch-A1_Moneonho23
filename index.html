@@ -1147,13 +1147,13 @@ kbd {
 
   
 /* ================================================================== */
-/* MÀN HÌNH INTRO 5 GIÂY (PHONG CÁCH GOOGLY EYES - CÙNG MỎ NEO)       */
+/* MÀN HÌNH INTRO 5 GIÂY (BẢNG MÀU PASTEL: SEAFOAM, LATTE, CHERRY...) */
 /* ================================================================== */
 .intro-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: radial-gradient(circle at 50% 45%, #2f264f 0%, #211a38 65%, #18122b 100%);
+  background: radial-gradient(circle at 50% 42%, #F7F1E8 0%, #E7F5F9 58%, #E6E3F7 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1175,7 +1175,7 @@ kbd {
   pointer-events: none;
 }
 
-/* Chuyển động nhún nhẹ cho các nhân vật biểu cảm */
+/* Chuyển động nhún nhẹ cho các chữ Umlaut 3D */
 .intro-char-tl {
   transform-origin: 260px 180px;
   animation: introFloatTL 3.2s ease-in-out infinite;
@@ -1219,17 +1219,17 @@ kbd {
   50% { transform: translateY(-12px) scale(1.02); }
 }
 @keyframes introTwinkle {
-  0% { transform: scale(0.88) rotate(-6deg); opacity: 0.78; }
+  0% { transform: scale(0.88) rotate(-6deg); opacity: 0.82; }
   100% { transform: scale(1.12) rotate(8deg); opacity: 1; }
 }
 
-/* Khối chữ chào chính giữa */
+/* Khối chữ chào chính giữa lấy màu từ bảng Pastel */
 .intro-center-content {
   position: relative;
   z-index: 3;
   text-align: center;
   padding: 20px 24px;
-  max-width: 760px;
+  max-width: 780px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1242,33 +1242,30 @@ kbd {
 }
 
 .intro-top-eyes {
-  width: 124px;
-  height: 62px;
-  margin-bottom: -6px;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28));
+  width: 128px;
+  height: 64px;
+  margin-bottom: -4px;
+  filter: drop-shadow(0 8px 16px rgba(90, 184, 129, 0.28));
 }
 
 .intro-headline {
-  font-size: clamp(2.1rem, 5.4vw, 3.85rem);
+  font-size: clamp(2.15rem, 5.4vw, 3.9rem);
   font-weight: 900;
-  line-height: 1.12;
-  color: #ffffff;
+  line-height: 1.14;
   letter-spacing: -0.02em;
-  text-shadow: 0 6px 24px rgba(14, 10, 28, 0.45);
-  margin-bottom: 14px;
+  color: #C62A29;
+  -webkit-text-stroke: 2px #F7F1E8;
+  text-shadow:
+    0 4px 0 #F0A351,
+    0 10px 24px rgba(91, 168, 129, 0.35);
+  margin-bottom: 22px;
 }
 
-.intro-sticker {
-  display: inline-block;
-  background: #ffffff;
-  color: #211a38;
-  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
-  font-weight: 800;
-  padding: 7px 18px;
-  border-radius: 12px;
-  transform: rotate(-4deg);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-  margin-bottom: 22px;
+.intro-line-accent {
+  color: #5BA881;
+  text-shadow:
+    0 4px 0 #FED57D,
+    0 10px 24px rgba(152, 193, 233, 0.45);
 }
 
 .intro-controls-bar {
@@ -1279,37 +1276,38 @@ kbd {
 }
 
 .intro-timer-track {
-  width: 220px;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.2);
+  width: 224px;
+  height: 7px;
+  background: rgba(152, 193, 233, 0.45);
   border-radius: 999px;
   overflow: hidden;
+  border: 1px solid rgba(91, 168, 129, 0.3);
 }
 
 .intro-timer-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #ffd23f 0%, #ff7a2f 50%, #7bc950 100%);
+  background: linear-gradient(90deg, #FED57D 0%, #F0A351 45%, #5BA881 100%);
   border-radius: 999px;
   transition: width 0.1s linear;
 }
 
 .intro-skip-btn {
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1.5px solid rgba(255, 255, 255, 0.32);
-  color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 700;
-  padding: 6px 16px;
+  background: #F7F1E8;
+  border: 2px solid #98C1E9;
+  color: #C62A29;
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 6px 18px;
   border-radius: 999px;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(152, 193, 233, 0.35);
   transition: all 0.15s ease;
 }
 
 .intro-skip-btn:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: #FCECED;
+  border-color: #F0A351;
   transform: translateY(-1px);
 }
 
@@ -1317,199 +1315,180 @@ kbd {
 </head>
 <body>
   <!-- ================================================================== -->
-  <!-- MÀN HÌNH INTRO 5 GIÂY: CHỮ UMLAUT ĐỨC BÓNG THỔI PASTEL 3D CỠ LỚN  -->
+  <!-- MÀN HÌNH INTRO 5 GIÂY: BẢNG MÀU PASTEL & CHỮ UMLAUT 3D BÓNG THỔI -->
   <!-- ================================================================== -->
   <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Chào mừng cùng Mỏ Neo học tiếng Đức">
     <svg class="intro-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <!-- Bóng thổi Pastel 1: Hồng đào - Lavender (Ä) -->
-        <radialGradient id="balloonPastelPink" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stop-color="#FFE4EC"/>
-          <stop offset="45%" stop-color="#F9A8D4"/>
-          <stop offset="85%" stop-color="#E879F9"/>
-          <stop offset="100%" stop-color="#C026D3"/>
+        <!-- Bóng thổi 1: Ballet Slipper (#FDD0D0) + Milk Shake (#FCECED) -->
+        <radialGradient id="pastelBallPink" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#FCECED"/>
+          <stop offset="55%" stop-color="#FDD0D0"/>
+          <stop offset="100%" stop-color="#E6E3F7"/>
         </radialGradient>
 
-        <!-- Bóng thổi Pastel 2: Đào cam - San hô pastel (Ö) -->
-        <radialGradient id="balloonPastelPeach" cx="32%" cy="26%" r="74%">
-          <stop offset="0%" stop-color="#FFF1E6"/>
-          <stop offset="48%" stop-color="#FDBA74"/>
-          <stop offset="88%" stop-color="#FB7185"/>
-          <stop offset="100%" stop-color="#E11D48"/>
+        <!-- Bóng thổi 2: Cherry (#C62A29) + Apricot Jam (#F0A351) -->
+        <radialGradient id="pastelBallCherry" cx="32%" cy="26%" r="74%">
+          <stop offset="0%" stop-color="#FCECED"/>
+          <stop offset="45%" stop-color="#F0A351"/>
+          <stop offset="100%" stop-color="#C62A29"/>
         </radialGradient>
 
-        <!-- Bóng thổi Pastel 3: Bạc hà - Xanh ngọc pastel (ä) -->
-        <radialGradient id="balloonPastelMint" cx="32%" cy="28%" r="72%">
-          <stop offset="0%" stop-color="#ECFDF5"/>
-          <stop offset="45%" stop-color="#6EE7B7"/>
-          <stop offset="88%" stop-color="#2DD4BF"/>
-          <stop offset="100%" stop-color="#0D9488"/>
+        <!-- Bóng thổi 3: Clover (#5BA881) + Seafoam (#E7F5F9) -->
+        <radialGradient id="pastelBallClover" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#E7F5F9"/>
+          <stop offset="52%" stop-color="#5BA881"/>
+          <stop offset="100%" stop-color="#9CA362"/>
         </radialGradient>
 
-        <!-- Bóng thổi Pastel 4: Tím oải hương pastel (ß) -->
-        <radialGradient id="balloonPastelLilac" cx="32%" cy="26%" r="74%">
-          <stop offset="0%" stop-color="#F5F3FF"/>
-          <stop offset="48%" stop-color="#C4B5FD"/>
-          <stop offset="88%" stop-color="#A78BFA"/>
-          <stop offset="100%" stop-color="#7C3AED"/>
+        <!-- Bóng thổi 4: Wisteria (#E6E3F7) + Attic Window (#98C1E9) -->
+        <radialGradient id="pastelBallWisteria" cx="32%" cy="26%" r="74%">
+          <stop offset="0%" stop-color="#F7F1E8"/>
+          <stop offset="50%" stop-color="#E6E3F7"/>
+          <stop offset="100%" stop-color="#98C1E9"/>
         </radialGradient>
 
-        <!-- Bóng thổi Pastel 5: Vàng bơ - Mật ong pastel (Ü) -->
-        <radialGradient id="balloonPastelButter" cx="34%" cy="24%" r="75%">
-          <stop offset="0%" stop-color="#FEFCE8"/>
-          <stop offset="48%" stop-color="#FDE047"/>
-          <stop offset="88%" stop-color="#FACC15"/>
-          <stop offset="100%" stop-color="#EAB308"/>
+        <!-- Bóng thổi 5: Butter Yellow (#FED57D) + Apricot Jam (#F0A351) -->
+        <radialGradient id="pastelBallButter" cx="34%" cy="24%" r="75%">
+          <stop offset="0%" stop-color="#F7F1E8"/>
+          <stop offset="52%" stop-color="#FED57D"/>
+          <stop offset="100%" stop-color="#F0A351"/>
         </radialGradient>
 
-        <!-- Bóng thổi Pastel cho mắt tròn phồng -->
-        <radialGradient id="eyeBalloonGrad" cx="35%" cy="30%" r="70%">
+        <!-- Tròng mắt trắng ngà Latte (#F7F1E8) & Seafoam (#E7F5F9) -->
+        <radialGradient id="pastelEyeGrad" cx="35%" cy="30%" r="70%">
           <stop offset="0%" stop-color="#FFFFFF"/>
-          <stop offset="78%" stop-color="#F8FAFC"/>
-          <stop offset="100%" stop-color="#CBD5E1"/>
+          <stop offset="75%" stop-color="#F7F1E8"/>
+          <stop offset="100%" stop-color="#E7F5F9"/>
         </radialGradient>
 
-        <!-- Bóng đổ mềm nổi khối -->
-        <filter id="balloonShadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#090514" flood-opacity="0.5"/>
+        <filter id="pastelShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#98C1E9" flood-opacity="0.45"/>
         </filter>
       </defs>
 
-      <!-- CÁC NGÔI SAO & LẤP LÁNH PASTEL TRANG TRÍ -->
-      <g class="intro-star" filter="url(#balloonShadow)">
-        <path d="M 885 95 L 898 128 L 933 130 L 905 152 L 915 186 L 885 166 L 855 186 L 865 152 L 837 130 L 872 128 Z" fill="#FDA4AF"/>
+      <!-- CÁC NGÔI SAO & HỌA TIẾT PASTEL TRANG TRÍ -->
+      <g class="intro-star" filter="url(#pastelShadow)">
+        <path d="M 885 95 L 898 128 L 933 130 L 905 152 L 915 186 L 885 166 L 855 186 L 865 152 L 837 130 L 872 128 Z" fill="#C62A29"/>
       </g>
-      <g class="intro-star" style="animation-delay: 0.4s" filter="url(#balloonShadow)">
-        <path d="M 385 495 L 399 528 L 434 532 L 407 555 L 415 590 L 385 572 L 355 590 L 363 555 L 336 532 L 371 528 Z" fill="#C4B5FD"/>
+      <g class="intro-star" style="animation-delay: 0.4s" filter="url(#pastelShadow)">
+        <path d="M 385 495 L 399 528 L 434 532 L 407 555 L 415 590 L 385 572 L 355 590 L 363 555 L 336 532 L 371 528 Z" fill="#98C1E9"/>
       </g>
-      <g class="intro-star" style="animation-delay: 0.7s" filter="url(#balloonShadow)">
-        <path d="M 1045 495 L 1056 522 L 1084 525 L 1062 543 L 1069 570 L 1045 555 L 1021 570 L 1028 543 L 1006 525 L 1034 522 Z" fill="#99F6E4"/>
+      <g class="intro-star" style="animation-delay: 0.7s" filter="url(#pastelShadow)">
+        <path d="M 1045 495 L 1056 522 L 1084 525 L 1062 543 L 1069 570 L 1045 555 L 1021 570 L 1028 543 L 1006 525 L 1034 522 Z" fill="#5BA881"/>
       </g>
-      <path class="intro-star" d="M 555 140 Q 564 166 589 175 Q 564 184 555 210 Q 546 184 521 175 Q 546 166 555 140 Z" fill="#FDBA74"/>
-      <path class="intro-star" style="animation-delay: 0.5s" d="M 960 615 Q 968 638 991 645 Q 968 652 960 675 Q 952 652 929 645 Q 952 638 960 615 Z" fill="#6EE7B7"/>
-      <path class="intro-star" style="animation-delay: 0.9s" d="M 475 655 Q 482 674 500 680 Q 482 686 475 705 Q 468 686 450 680 Q 468 674 475 655 Z" fill="#F9A8D4"/>
-      <circle cx="485" cy="230" r="9" fill="#FDBA74"/>
-      <circle cx="965" cy="225" r="8" fill="#FDE047"/>
-      <circle cx="1115" cy="445" r="9" fill="#F9A8D4"/>
+      <path class="intro-star" d="M 555 140 Q 564 166 589 175 Q 564 184 555 210 Q 546 184 521 175 Q 546 166 555 140 Z" fill="#F0A351"/>
+      <path class="intro-star" style="animation-delay: 0.5s" d="M 960 615 Q 968 638 991 645 Q 968 652 960 675 Q 952 652 929 645 Q 952 638 960 615 Z" fill="#9CA362"/>
+      <path class="intro-star" style="animation-delay: 0.9s" d="M 475 655 Q 482 674 500 680 Q 482 686 475 705 Q 468 686 450 680 Q 468 674 475 655 Z" fill="#FDD0D0"/>
+      <circle cx="485" cy="230" r="9" fill="#F0A351"/>
+      <circle cx="965" cy="225" r="8" fill="#FED57D"/>
+      <circle cx="1115" cy="445" r="9" fill="#B3DFEB"/>
 
-      <!-- 1. GÓC TRÊN TRÁI: CHỮ "Ä" BÓNG THỔI PASTEL PHỒNG TO -->
-      <g class="intro-char-tl" filter="url(#balloonShadow)">
+      <!-- 1. GÓC TRÊN TRÁI: CHỮ "Ä" BÓNG THỔI PASTEL PHỒNG TO (#FDD0D0 / #E6E3F7) -->
+      <g class="intro-char-tl" filter="url(#pastelShadow)">
         <g transform="translate(235, 245) rotate(-13) scale(1.24)">
-          <!-- Thân chữ A phồng tròn như bóng thổi -->
           <path d="M -86 115 L -16 -96 Q 0 -132 16 -96 L 86 115"
-                fill="none" stroke="url(#balloonPastelPink)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="-48" y1="36" x2="48" y2="36" stroke="url(#balloonPastelPink)" stroke-width="42" stroke-linecap="round"/>
-          <!-- Ánh bóng phản chiếu kiểu quả bóng cao su -->
+                fill="none" stroke="url(#pastelBallPink)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="-48" y1="36" x2="48" y2="36" stroke="url(#pastelBallPink)" stroke-width="42" stroke-linecap="round"/>
           <path d="M -76 82 L -14 -88 Q 0 -114 8 -92"
-                fill="none" stroke="rgba(255,255,255,0.68)" stroke-width="11" stroke-linecap="round"/>
-          <ellipse cx="-52" cy="48" rx="7" ry="18" transform="rotate(-18 -52 48)" fill="rgba(255,255,255,0.55)"/>
+                fill="none" stroke="#F7F1E8" stroke-width="11" stroke-linecap="round"/>
+          <ellipse cx="-52" cy="48" rx="7" ry="18" transform="rotate(-18 -52 48)" fill="#FCECED"/>
 
-          <!-- Hai dấu chấm Umlaut bóng thổi pastel biến thành đôi mắt to -->
           <g class="googly-eye" data-cx="-38" data-cy="-156" data-max="12">
-            <circle cx="-38" cy="-156" r="39" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelPink)" stroke-width="8"/>
-            <circle class="googly-pupil" cx="-31" cy="-149" r="17" fill="#18122B"/>
+            <circle cx="-38" cy="-156" r="39" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallPink)" stroke-width="8"/>
+            <circle class="googly-pupil" cx="-31" cy="-149" r="17" fill="#C62A29"/>
             <circle cx="-25" cy="-156" r="6" fill="#FFFFFF"/>
             <circle cx="-36" cy="-143" r="2.5" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="38" data-cy="-156" data-max="12">
-            <circle cx="38" cy="-156" r="39" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelPink)" stroke-width="8"/>
-            <circle class="googly-pupil" cx="45" cy="-149" r="17" fill="#18122B"/>
+            <circle cx="38" cy="-156" r="39" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallPink)" stroke-width="8"/>
+            <circle class="googly-pupil" cx="45" cy="-149" r="17" fill="#C62A29"/>
             <circle cx="51" cy="-156" r="6" fill="#FFFFFF"/>
             <circle cx="40" cy="-143" r="2.5" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 2. GÓC TRÊN PHẢI: CHỮ "Ö" BÓNG THỔI PASTEL PHỒNG TO -->
-      <g class="intro-char-tr" filter="url(#balloonShadow)">
+      <!-- 2. GÓC TRÊN PHẢI: CHỮ "Ö" BÓNG THỔI PASTEL PHỒNG TO (#C62A29 / #F0A351) -->
+      <g class="intro-char-tr" filter="url(#pastelShadow)">
         <g transform="translate(1205, 250) rotate(12) scale(1.24)">
-          <!-- Vành chữ O phồng căng như quả bóng -->
-          <ellipse cx="0" cy="14" rx="78" ry="110" fill="rgba(255,241,242,0.14)" stroke="url(#balloonPastelPeach)" stroke-width="48"/>
-          <!-- Ánh bóng cong trên bề mặt quả bóng -->
-          <path d="M -52 -54 A 66 96 0 0 1 24 -84" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="12" stroke-linecap="round"/>
-          <ellipse cx="-62" cy="18" rx="7" ry="24" fill="rgba(255,255,255,0.52)"/>
-          <!-- Nụ cười bóng nhỏ bên trong -->
-          <path d="M -22 30 Q 0 54 22 30" fill="none" stroke="#FFF1F2" stroke-width="9" stroke-linecap="round"/>
+          <ellipse cx="0" cy="14" rx="78" ry="110" fill="#F7F1E8" fill-opacity="0.45" stroke="url(#pastelBallCherry)" stroke-width="48"/>
+          <path d="M -52 -54 A 66 96 0 0 1 24 -84" fill="none" stroke="#F7F1E8" stroke-width="12" stroke-linecap="round"/>
+          <ellipse cx="-62" cy="18" rx="7" ry="24" fill="#FCECED"/>
+          <path d="M -22 30 Q 0 54 22 30" fill="none" stroke="#C62A29" stroke-width="9" stroke-linecap="round"/>
 
-          <!-- Hai dấu chấm Umlaut bóng thổi pastel -->
           <g class="googly-eye" data-cx="-40" data-cy="-152" data-max="12">
-            <circle cx="-40" cy="-152" r="40" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelPeach)" stroke-width="8"/>
-            <circle class="googly-pupil" cx="-47" cy="-145" r="17" fill="#18122B"/>
+            <circle cx="-40" cy="-152" r="40" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallCherry)" stroke-width="8"/>
+            <circle class="googly-pupil" cx="-47" cy="-145" r="17" fill="#C62A29"/>
             <circle cx="-41" cy="-152" r="6" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="40" data-cy="-152" data-max="12">
-            <circle cx="40" cy="-152" r="40" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelPeach)" stroke-width="8"/>
-            <circle class="googly-pupil" cx="33" cy="-145" r="17" fill="#18122B"/>
+            <circle cx="40" cy="-152" r="40" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallCherry)" stroke-width="8"/>
+            <circle class="googly-pupil" cx="33" cy="-145" r="17" fill="#C62A29"/>
             <circle cx="39" cy="-152" r="6" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 3. CẠNH TRÁI: CHỮ "ä" BÓNG THỔI PASTEL BẠC HÀ PHỒNG TO -->
-      <g class="intro-char-bl" filter="url(#balloonShadow)">
+      <!-- 3. CẠNH TRÁI: CHỮ "ä" BÓNG THỔI PASTEL PHỒNG TO (#5BA881 / #E7F5F9) -->
+      <g class="intro-char-bl" filter="url(#pastelShadow)">
         <g transform="translate(150, 615) rotate(-10) scale(1.24)">
-          <circle cx="0" cy="26" r="56" fill="rgba(236,253,245,0.16)" stroke="url(#balloonPastelMint)" stroke-width="38"/>
-          <path d="M 54 -26 L 54 80" stroke="url(#balloonPastelMint)" stroke-width="38" stroke-linecap="round"/>
-          <!-- Ánh bóng 3D trên vòng tròn -->
-          <path d="M -38 -6 A 46 46 0 0 1 8 -20" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="0" cy="26" r="56" fill="#F7F1E8" fill-opacity="0.45" stroke="url(#pastelBallClover)" stroke-width="38"/>
+          <path d="M 54 -26 L 54 80" stroke="url(#pastelBallClover)" stroke-width="38" stroke-linecap="round"/>
+          <path d="M -38 -6 A 46 46 0 0 1 8 -20" fill="none" stroke="#F7F1E8" stroke-width="9" stroke-linecap="round"/>
 
-          <!-- Hai chấm Umlaut bóng thổi pastel -->
           <g class="googly-eye" data-cx="-30" data-cy="-72" data-max="10">
-            <circle cx="-30" cy="-72" r="32" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelMint)" stroke-width="7"/>
-            <circle class="googly-pupil" cx="-23" cy="-72" r="14" fill="#18122B"/>
+            <circle cx="-30" cy="-72" r="32" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallClover)" stroke-width="7"/>
+            <circle class="googly-pupil" cx="-23" cy="-72" r="14" fill="#5BA881"/>
             <circle cx="-19" cy="-77" r="5" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="34" data-cy="-72" data-max="10">
-            <circle cx="34" cy="-72" r="32" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelMint)" stroke-width="7"/>
-            <circle class="googly-pupil" cx="41" cy="-72" r="14" fill="#18122B"/>
+            <circle cx="34" cy="-72" r="32" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallClover)" stroke-width="7"/>
+            <circle class="googly-pupil" cx="41" cy="-72" r="14" fill="#5BA881"/>
             <circle cx="45" cy="-77" r="5" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 4. CẠNH PHẢI: CHỮ "ß" BÓNG THỔI PASTEL OẢI HƯƠNG PHỒNG TO -->
-      <g class="intro-char-br" filter="url(#balloonShadow)">
+      <!-- 4. CẠNH PHẢI: CHỮ "ß" BÓNG THỔI PASTEL PHỒNG TO (#E6E3F7 / #98C1E9) -->
+      <g class="intro-char-br" filter="url(#pastelShadow)">
         <g transform="translate(1290, 615) rotate(11) scale(1.24)">
           <path d="M -32 95 L -32 -55 C -32 -98, 36 -98, 36 -58 C 36 -30, 8 -18, -4 -14 C 24 -8, 46 14, 46 46 C 46 84, -2 95, -24 85"
-                fill="none" stroke="url(#balloonPastelLilac)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Ánh bóng 3D trên nét chữ ß -->
+                fill="none" stroke="url(#pastelBallWisteria)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M -28 74 L -28 -52 C -28 -84, 12 -90, 26 -68"
-                fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="9" stroke-linecap="round"/>
+                fill="none" stroke="#F7F1E8" stroke-width="9" stroke-linecap="round"/>
 
-          <!-- Cặp mắt bóng thổi pastel trên chữ ß -->
           <g class="googly-eye" data-cx="-28" data-cy="-124" data-max="10">
-            <circle cx="-28" cy="-124" r="32" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelLilac)" stroke-width="7"/>
-            <circle class="googly-pupil" cx="-35" cy="-124" r="14" fill="#18122B"/>
+            <circle cx="-28" cy="-124" r="32" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallWisteria)" stroke-width="7"/>
+            <circle class="googly-pupil" cx="-35" cy="-124" r="14" fill="#98C1E9"/>
             <circle cx="-30" cy="-129" r="5" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="34" data-cy="-124" data-max="10">
-            <circle cx="34" cy="-124" r="32" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelLilac)" stroke-width="7"/>
-            <circle class="googly-pupil" cx="27" cy="-124" r="14" fill="#18122B"/>
+            <circle cx="34" cy="-124" r="32" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallWisteria)" stroke-width="7"/>
+            <circle class="googly-pupil" cx="27" cy="-124" r="14" fill="#98C1E9"/>
             <circle cx="32" cy="-129" r="5" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 5. TRUNG TÂM DƯỚI ĐÁY: CHỮ "Ü" BÓNG THỔI PASTEL VÀNG BƠ CỠ LỚN -->
-      <g class="intro-char-bc" filter="url(#balloonShadow)">
+      <!-- 5. TRUNG TÂM DƯỚI ĐÁY: CHỮ "Ü" BÓNG THỔI PASTEL CỠ LỚN (#FED57D / #F0A351) -->
+      <g class="intro-char-bc" filter="url(#pastelShadow)">
         <g transform="translate(720, 805) scale(1.24)">
           <path d="M -92 -65 L -92 35 C -92 105, 92 105, 92 35 L 92 -65"
-                fill="none" stroke="url(#balloonPastelButter)" stroke-width="48" stroke-linecap="round"/>
-          <!-- Ánh bóng phản chiếu nổi khối quả bóng vàng bơ -->
+                fill="none" stroke="url(#pastelBallButter)" stroke-width="48" stroke-linecap="round"/>
           <path d="M -88 -52 L -88 35 C -88 88, 62 92, 82 44"
-                fill="none" stroke="rgba(255,255,255,0.76)" stroke-width="11" stroke-linecap="round"/>
-          <path d="M -38 22 Q 0 54 38 22" fill="none" stroke="#FB7185" stroke-width="9" stroke-linecap="round"/>
+                fill="none" stroke="#F7F1E8" stroke-width="11" stroke-linecap="round"/>
+          <path d="M -38 22 Q 0 54 38 22" fill="none" stroke="#C62A29" stroke-width="9" stroke-linecap="round"/>
 
-          <!-- Hai dấu chấm Umlaut bóng thổi pastel phía trên chữ Ü -->
           <g class="googly-eye" data-cx="-48" data-cy="-132" data-max="15">
-            <circle cx="-48" cy="-132" r="46" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelButter)" stroke-width="9"/>
-            <circle class="googly-pupil" cx="-44" cy="-146" r="20" fill="#18122B"/>
+            <circle cx="-48" cy="-132" r="46" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallButter)" stroke-width="9"/>
+            <circle class="googly-pupil" cx="-44" cy="-146" r="20" fill="#F0A351"/>
             <circle cx="-36" cy="-154" r="7" fill="#FFFFFF"/>
             <circle cx="-50" cy="-138" r="3" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="48" data-cy="-132" data-max="15">
-            <circle cx="48" cy="-132" r="46" fill="url(#eyeBalloonGrad)" stroke="url(#balloonPastelButter)" stroke-width="9"/>
-            <circle class="googly-pupil" cx="44" cy="-146" r="20" fill="#18122B"/>
+            <circle cx="48" cy="-132" r="46" fill="url(#pastelEyeGrad)" stroke="url(#pastelBallButter)" stroke-width="9"/>
+            <circle class="googly-pupil" cx="44" cy="-146" r="20" fill="#F0A351"/>
             <circle cx="52" cy="-154" r="7" fill="#FFFFFF"/>
             <circle cx="38" cy="-138" r="3" fill="#FFFFFF"/>
           </g>
@@ -1522,20 +1501,20 @@ kbd {
       <!-- Đôi mắt 3D Googly Eyes gắn ngay trên câu chào -->
       <svg class="intro-top-eyes" viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg">
         <g class="googly-eye" data-cx="40" data-cy="34" data-max="11">
-          <circle cx="42" cy="37" r="31" fill="#0D091A" opacity="0.5"/>
-          <circle cx="40" cy="34" r="31" fill="#FFFFFF" stroke="#FFD23F" stroke-width="4"/>
-          <circle class="googly-pupil" cx="44" cy="36" r="15" fill="#18122B"/>
+          <circle cx="42" cy="37" r="31" fill="#98C1E9" opacity="0.5"/>
+          <circle cx="40" cy="34" r="31" fill="#F7F1E8" stroke="#FED57D" stroke-width="4"/>
+          <circle class="googly-pupil" cx="44" cy="36" r="15" fill="#C62A29"/>
           <circle cx="49" cy="31" r="4.5" fill="#FFFFFF"/>
         </g>
         <g class="googly-eye" data-cx="100" data-cy="34" data-max="11">
-          <circle cx="102" cy="37" r="31" fill="#0D091A" opacity="0.5"/>
-          <circle cx="100" cy="34" r="31" fill="#FFFFFF" stroke="#FF7262" stroke-width="4"/>
-          <circle class="googly-pupil" cx="96" cy="36" r="15" fill="#18122B"/>
+          <circle cx="102" cy="37" r="31" fill="#98C1E9" opacity="0.5"/>
+          <circle cx="100" cy="34" r="31" fill="#F7F1E8" stroke="#F0A351" stroke-width="4"/>
+          <circle class="googly-pupil" cx="96" cy="36" r="15" fill="#C62A29"/>
           <circle cx="101" cy="31" r="4.5" fill="#FFFFFF"/>
         </g>
       </svg>
 
-      <h1 class="intro-headline">CÙNG MỎ NEO<br />HỌC TIẾNG ĐỨC</h1>
+      <h1 class="intro-headline">CÙNG MỎ NEO<br /><span class="intro-line-accent">HỌC TIẾNG ĐỨC</span></h1>
 
       <div class="intro-controls-bar">
         <div class="intro-timer-track">
