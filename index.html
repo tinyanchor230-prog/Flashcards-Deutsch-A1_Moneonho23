@@ -1317,130 +1317,228 @@ kbd {
 </head>
 <body>
   <!-- ================================================================== -->
-  <!-- MÀN HÌNH INTRO 5 GIÂY: CHỮ UMLAUT ĐỨC (Ä, Ö, Ü, ä, ö, ü, ß)        -->
+  <!-- MÀN HÌNH INTRO 5 GIÂY: CHỮ UMLAUT ĐỨC 3D (Ä, Ö, Ü, ä, ß)           -->
   <!-- ================================================================== -->
   <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Chào mừng cùng Mỏ Neo học tiếng Đức">
     <svg class="intro-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <!-- CÁC NGÔI SAO & LẤP LÁNH TRANG TRÍ -->
-      <g class="intro-star">
-        <path d="M 885 105 L 897 137 L 931 139 L 904 160 L 913 193 L 885 174 L 857 193 L 866 160 L 839 139 L 873 137 Z" fill="#FF4B3E"/>
-      </g>
-      <g class="intro-star" style="animation-delay: 0.4s">
-        <path d="M 355 485 L 368 516 L 401 520 L 376 542 L 383 575 L 355 558 L 327 575 L 334 542 L 309 520 L 342 516 Z" fill="#6320EE"/>
-      </g>
-      <g class="intro-star" style="animation-delay: 0.7s">
-        <path d="M 1065 485 L 1075 510 L 1102 513 L 1081 530 L 1088 556 L 1065 542 L 1042 556 L 1049 530 L 1028 513 L 1055 510 Z" fill="#6320EE"/>
-      </g>
-      <path class="intro-star" d="M 550 145 Q 558 170 582 178 Q 558 186 550 210 Q 542 186 518 178 Q 542 170 550 145 Z" fill="#FF8C42"/>
-      <path class="intro-star" style="animation-delay: 0.5s" d="M 985 605 Q 993 628 1015 635 Q 993 642 985 665 Q 977 642 955 635 Q 977 628 985 605 Z" fill="#29C7AC"/>
-      <path class="intro-star" style="animation-delay: 0.9s" d="M 445 645 Q 452 664 470 670 Q 452 676 445 695 Q 438 676 420 670 Q 438 664 445 645 Z" fill="#FF4B3E"/>
-      <circle cx="480" cy="235" r="8" fill="#FF8C42"/>
-      <circle cx="965" cy="230" r="7" fill="#FFD23F"/>
-      <circle cx="1125" cy="435" r="8" fill="#FF5B37"/>
+      <defs>
+        <!-- Gradient 3D cho chữ Ä (Đen khói -> Than đậm -> Ánh bạc 3D) -->
+        <linearGradient id="umlaut3DBlack" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4A4468"/>
+          <stop offset="45%" stop-color="#231D38"/>
+          <stop offset="100%" stop-color="#110D1F"/>
+        </linearGradient>
+        <linearGradient id="umlaut3DBlackSide" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#140F24"/>
+          <stop offset="100%" stop-color="#090612"/>
+        </linearGradient>
 
-      <!-- 1. GÓC TRÊN TRÁI: CHỮ "Ä" STICKER VIỀN TRẮNG (MÀU ĐEN - QUỐC KỲ ĐỨC) -->
-      <g class="intro-char-tl">
+        <!-- Gradient 3D cho chữ Ö (Đỏ san hô tươi -> Đỏ đậm -> Bóng trầm) -->
+        <linearGradient id="umlaut3DRed" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FF7262"/>
+          <stop offset="50%" stop-color="#E03C31"/>
+          <stop offset="100%" stop-color="#9E1B12"/>
+        </linearGradient>
+        <linearGradient id="umlaut3DRedSide" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#8C150D"/>
+          <stop offset="100%" stop-color="#590A05"/>
+        </linearGradient>
+
+        <!-- Gradient 3D cho chữ Ü (Vàng chanh sáng -> Vàng cam -> Hổ phách đậm) -->
+        <linearGradient id="umlaut3DGold" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFE875"/>
+          <stop offset="52%" stop-color="#FFD23F"/>
+          <stop offset="100%" stop-color="#E59A12"/>
+        </linearGradient>
+        <linearGradient id="umlaut3DGoldSide" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#C47B06"/>
+          <stop offset="100%" stop-color="#8A5200"/>
+        </linearGradient>
+
+        <!-- Gradient 3D cho chữ ä (Xanh ngọc sáng -> Xanh ngọc -> Xanh cổ vịt đậm) -->
+        <linearGradient id="umlaut3DTeal" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#5EEAD4"/>
+          <stop offset="55%" stop-color="#10B981"/>
+          <stop offset="100%" stop-color="#047857"/>
+        </linearGradient>
+
+        <!-- Gradient 3D cho chữ ß (Tím oải hương -> Tím đậm -> Tím than) -->
+        <linearGradient id="umlaut3DPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#C4B5FD"/>
+          <stop offset="55%" stop-color="#8B5CF6"/>
+          <stop offset="100%" stop-color="#5B21B6"/>
+        </linearGradient>
+
+        <!-- Bóng đổ mềm dưới các khối 3D -->
+        <filter id="dropShadow3D" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#090514" flood-opacity="0.55"/>
+        </filter>
+      </defs>
+
+      <!-- CÁC NGÔI SAO & LẤP LÁNH 3D TRANG TRÍ -->
+      <g class="intro-star" filter="url(#dropShadow3D)">
+        <path d="M 885 105 L 897 137 L 931 139 L 904 160 L 913 193 L 885 174 L 857 193 L 866 160 L 839 139 L 873 137 Z" fill="#FF5A4E"/>
+      </g>
+      <g class="intro-star" style="animation-delay: 0.4s" filter="url(#dropShadow3D)">
+        <path d="M 355 485 L 368 516 L 401 520 L 376 542 L 383 575 L 355 558 L 327 575 L 334 542 L 309 520 L 342 516 Z" fill="#7C3AED"/>
+      </g>
+      <g class="intro-star" style="animation-delay: 0.7s" filter="url(#dropShadow3D)">
+        <path d="M 1065 485 L 1075 510 L 1102 513 L 1081 530 L 1088 556 L 1065 542 L 1042 556 L 1049 530 L 1028 513 L 1055 510 Z" fill="#7C3AED"/>
+      </g>
+      <path class="intro-star" d="M 550 145 Q 558 170 582 178 Q 558 186 550 210 Q 542 186 518 178 Q 542 170 550 145 Z" fill="#FF9E5E"/>
+      <path class="intro-star" style="animation-delay: 0.5s" d="M 985 605 Q 993 628 1015 635 Q 993 642 985 665 Q 977 642 955 635 Q 977 628 985 605 Z" fill="#34D399"/>
+      <path class="intro-star" style="animation-delay: 0.9s" d="M 445 645 Q 452 664 470 670 Q 452 676 445 695 Q 438 676 420 670 Q 438 664 445 645 Z" fill="#FF5A4E"/>
+      <circle cx="480" cy="235" r="8" fill="#FF9E5E"/>
+      <circle cx="965" cy="230" r="7" fill="#FFE875"/>
+      <circle cx="1125" cy="435" r="8" fill="#FF7262"/>
+
+      <!-- 1. GÓC TRÊN TRÁI: CHỮ "Ä" KHỐI 3D (MÀU ĐEN ÁNH BẠC) -->
+      <g class="intro-char-tl" filter="url(#dropShadow3D)">
         <g transform="translate(225, 225) rotate(-14)">
-          <!-- Khung viền trắng sticker bao quanh chữ Ä -->
+          <!-- Lớp chiều sâu đùn khối 3D (extrusion) -->
+          <g transform="translate(10, 14)">
+            <path d="M -85 115 L -18 -95 Q 0 -128 18 -95 L 85 115"
+                  fill="none" stroke="url(#umlaut3DBlackSide)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="-46" y1="36" x2="46" y2="36" stroke="url(#umlaut3DBlackSide)" stroke-width="25" stroke-linecap="round"/>
+          </g>
+          <!-- Mặt chính chữ A 3D -->
           <path d="M -85 115 L -18 -95 Q 0 -128 18 -95 L 85 115"
-                fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="-46" y1="36" x2="46" y2="36" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
-          <!-- Nét chữ A màu đen -->
-          <path d="M -85 115 L -18 -95 Q 0 -128 18 -95 L 85 115"
-                fill="none" stroke="#18122B" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="-46" y1="36" x2="46" y2="36" stroke="#18122B" stroke-width="22" stroke-linecap="round"/>
-          <!-- Hai dấu chấm Umlaut biến thành cặp mắt Googly Eyes -->
+                fill="none" stroke="url(#umlaut3DBlack)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="-46" y1="36" x2="46" y2="36" stroke="url(#umlaut3DBlack)" stroke-width="25" stroke-linecap="round"/>
+          <!-- Nét bắt sáng specular trên cạnh trái chữ A -->
+          <path d="M -78 102 L -16 -92 Q 0 -120 12 -98"
+                fill="none" stroke="rgba(255,255,255,0.36)" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Hai dấu chấm Umlaut 3D biến thành cặp mắt Googly Eyes -->
           <g class="googly-eye" data-cx="-34" data-cy="-145" data-max="11">
-            <circle cx="-34" cy="-145" r="32" fill="#FFFFFF" stroke="#18122B" stroke-width="5"/>
+            <circle cx="-30" cy="-140" r="33" fill="#0F0B1D" opacity="0.45"/>
+            <circle cx="-34" cy="-145" r="33" fill="#FFFFFF" stroke="url(#umlaut3DBlack)" stroke-width="7"/>
             <circle class="googly-pupil" cx="-28" cy="-139" r="15" fill="#18122B"/>
+            <circle cx="-23" cy="-145" r="5" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="34" data-cy="-145" data-max="11">
-            <circle cx="34" cy="-145" r="32" fill="#FFFFFF" stroke="#18122B" stroke-width="5"/>
+            <circle cx="38" cy="-140" r="33" fill="#0F0B1D" opacity="0.45"/>
+            <circle cx="34" cy="-145" r="33" fill="#FFFFFF" stroke="url(#umlaut3DBlack)" stroke-width="7"/>
             <circle class="googly-pupil" cx="40" cy="-139" r="15" fill="#18122B"/>
+            <circle cx="45" cy="-145" r="5" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 2. GÓC TRÊN PHẢI: CHỮ "Ö" STICKER VIỀN TRẮNG (MÀU ĐỎ - QUỐC KỲ ĐỨC) -->
-      <g class="intro-char-tr">
+      <!-- 2. GÓC TRÊN PHẢI: CHỮ "Ö" KHỐI 3D (MÀU ĐỎ BÓNG) -->
+      <g class="intro-char-tr" filter="url(#dropShadow3D)">
         <g transform="translate(1215, 235) rotate(13)">
-          <!-- Khung viền trắng sticker -->
-          <ellipse cx="0" cy="12" rx="74" ry="108" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="34"/>
-          <!-- Nét chữ O màu đỏ -->
-          <ellipse cx="0" cy="12" rx="74" ry="108" fill="#FFFFFF" stroke="#E03C31" stroke-width="24"/>
-          <!-- Miệng cười nhỏ xinh bên trong chữ O -->
-          <path d="M -22 28 Q 0 52 22 28" fill="none" stroke="#E03C31" stroke-width="8" stroke-linecap="round"/>
-          <!-- Hai dấu chấm Umlaut đỏ biến thành cặp mắt Googly Eyes -->
+          <!-- Lớp chiều sâu đùn khối 3D -->
+          <ellipse cx="10" cy="26" rx="76" ry="110" fill="none" stroke="url(#umlaut3DRedSide)" stroke-width="28"/>
+          <!-- Mặt chính chữ O 3D -->
+          <ellipse cx="0" cy="12" rx="76" ry="110" fill="rgba(255,255,255,0.12)" stroke="url(#umlaut3DRed)" stroke-width="28"/>
+          <!-- Ánh sáng bóng 3D trên đỉnh và cạnh trái -->
+          <path d="M -52 -58 A 74 106 0 0 1 32 -84" fill="none" stroke="#FFB4AB" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+          <!-- Miệng cười 3D bên trong chữ O -->
+          <path d="M -22 30 Q 0 54 22 30" fill="none" stroke="#FF8A7A" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Hai dấu chấm Umlaut 3D biến thành cặp mắt Googly Eyes -->
           <g class="googly-eye" data-cx="-36" data-cy="-142" data-max="11">
-            <circle cx="-36" cy="-142" r="33" fill="#FFFFFF" stroke="#E03C31" stroke-width="6"/>
+            <circle cx="-32" cy="-137" r="34" fill="#590A05" opacity="0.5"/>
+            <circle cx="-36" cy="-142" r="34" fill="#FFFFFF" stroke="url(#umlaut3DRed)" stroke-width="7"/>
             <circle class="googly-pupil" cx="-42" cy="-136" r="15" fill="#18122B"/>
+            <circle cx="-37" cy="-142" r="5" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="36" data-cy="-142" data-max="11">
-            <circle cx="36" cy="-142" r="33" fill="#FFFFFF" stroke="#E03C31" stroke-width="6"/>
+            <circle cx="40" cy="-137" r="34" fill="#590A05" opacity="0.5"/>
+            <circle cx="36" cy="-142" r="34" fill="#FFFFFF" stroke="url(#umlaut3DRed)" stroke-width="7"/>
             <circle class="googly-pupil" cx="30" cy="-136" r="15" fill="#18122B"/>
+            <circle cx="35" cy="-142" r="5" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 3. CẠNH TRÁI: CHỮ "ä" NHỎ XINH (XANH NGỌC) -->
-      <g class="intro-char-bl">
+      <!-- 3. CẠNH TRÁI: CHỮ "ä" KHỐI 3D (MÀU XANH NGỌC) -->
+      <g class="intro-char-bl" filter="url(#dropShadow3D)">
         <g transform="translate(135, 620) rotate(-10)">
-          <circle cx="0" cy="25" r="56" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="28"/>
-          <path d="M 52 -25 L 52 78" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
-          <circle cx="0" cy="25" r="52" fill="#FFFFFF" stroke="#10B981" stroke-width="20"/>
-          <path d="M 52 -25 L 52 78" stroke="#10B981" stroke-width="20" stroke-linecap="round"/>
-          <!-- Hai chấm Umlaut là 2 mắt -->
+          <!-- Lớp chiều sâu 3D -->
+          <g transform="translate(8, 12)">
+            <circle cx="0" cy="25" r="54" fill="none" stroke="#065F46" stroke-width="23"/>
+            <path d="M 54 -25 L 54 78" stroke="#065F46" stroke-width="23" stroke-linecap="round"/>
+          </g>
+          <!-- Mặt chính chữ ä 3D -->
+          <circle cx="0" cy="25" r="54" fill="rgba(255,255,255,0.14)" stroke="url(#umlaut3DTeal)" stroke-width="23"/>
+          <path d="M 54 -25 L 54 78" stroke="url(#umlaut3DTeal)" stroke-width="23" stroke-linecap="round"/>
+          <path d="M -38 -8 A 48 48 0 0 1 12 -22" fill="none" stroke="#A7F3D0" stroke-width="5.5" stroke-linecap="round"/>
+
+          <!-- Hai chấm Umlaut 3D là 2 mắt -->
           <g class="googly-eye" data-cx="-28" data-cy="-65" data-max="9">
-            <circle cx="-28" cy="-65" r="26" fill="#FFFFFF" stroke="#10B981" stroke-width="5"/>
+            <circle cx="-25" cy="-61" r="27" fill="#064E3B" opacity="0.45"/>
+            <circle cx="-28" cy="-65" r="27" fill="#FFFFFF" stroke="url(#umlaut3DTeal)" stroke-width="6"/>
             <circle class="googly-pupil" cx="-22" cy="-65" r="12" fill="#18122B"/>
+            <circle cx="-18" cy="-70" r="4" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="32" data-cy="-65" data-max="9">
-            <circle cx="32" cy="-65" r="26" fill="#FFFFFF" stroke="#10B981" stroke-width="5"/>
+            <circle cx="35" cy="-61" r="27" fill="#064E3B" opacity="0.45"/>
+            <circle cx="32" cy="-65" r="27" fill="#FFFFFF" stroke="url(#umlaut3DTeal)" stroke-width="6"/>
             <circle class="googly-pupil" cx="38" cy="-65" r="12" fill="#18122B"/>
+            <circle cx="42" cy="-70" r="4" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 4. CẠNH PHẢI: CHỮ "ß" (ESZETT - TÍM HỒNG) -->
-      <g class="intro-char-br">
+      <!-- 4. CẠNH PHẢI: CHỮ "ß" ESZETT KHỐI 3D (MÀU TÍM BÓNG) -->
+      <g class="intro-char-br" filter="url(#dropShadow3D)">
         <g transform="translate(1305, 620) rotate(11)">
+          <!-- Lớp chiều sâu 3D -->
+          <g transform="translate(8, 12)">
+            <path d="M -32 95 L -32 -55 C -32 -98, 36 -98, 36 -58 C 36 -30, 8 -18, -4 -14 C 24 -8, 46 14, 46 46 C 46 84, -2 95, -24 85"
+                  fill="none" stroke="#4C1D95" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <!-- Mặt chính chữ ß 3D -->
           <path d="M -32 95 L -32 -55 C -32 -98, 36 -98, 36 -58 C 36 -30, 8 -18, -4 -14 C 24 -8, 46 14, 46 46 C 46 84, -2 95, -24 85"
-                fill="none" stroke="#FFFFFF" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M -32 95 L -32 -55 C -32 -98, 36 -98, 36 -58 C 36 -30, 8 -18, -4 -14 C 24 -8, 46 14, 46 46 C 46 84, -2 95, -24 85"
-                fill="none" stroke="#8B5CF6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Cặp mắt trên chữ ß -->
+                fill="none" stroke="url(#umlaut3DPurple)" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M -32 82 L -32 -52 C -32 -86, 14 -92, 28 -70"
+                fill="none" stroke="#DDD6FE" stroke-width="5.5" stroke-linecap="round"/>
+
+          <!-- Cặp mắt 3D trên chữ ß -->
           <g class="googly-eye" data-cx="-26" data-cy="-115" data-max="9">
-            <circle cx="-26" cy="-115" r="26" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="5"/>
+            <circle cx="-23" cy="-111" r="27" fill="#3B0764" opacity="0.45"/>
+            <circle cx="-26" cy="-115" r="27" fill="#FFFFFF" stroke="url(#umlaut3DPurple)" stroke-width="6"/>
             <circle class="googly-pupil" cx="-32" cy="-115" r="12" fill="#18122B"/>
+            <circle cx="-28" cy="-120" r="4" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="32" data-cy="-115" data-max="9">
-            <circle cx="32" cy="-115" r="26" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="5"/>
+            <circle cx="35" cy="-111" r="27" fill="#3B0764" opacity="0.45"/>
+            <circle cx="32" cy="-115" r="27" fill="#FFFFFF" stroke="url(#umlaut3DPurple)" stroke-width="6"/>
             <circle class="googly-pupil" cx="26" cy="-115" r="12" fill="#18122B"/>
+            <circle cx="30" cy="-120" r="4" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
 
-      <!-- 5. TRUNG TÂM DƯỚI ĐÁY: CHỮ "Ü" LỚN STICKER VIỀN TRẮNG (MÀU VÀNG - QUỐC KỲ ĐỨC) -->
-      <g class="intro-char-bc">
+      <!-- 5. TRUNG TÂM DƯỚI ĐÁY: CHỮ "Ü" KHỐI 3D LỚN (MÀU VÀNG KIM BÓNG) -->
+      <g class="intro-char-bc" filter="url(#dropShadow3D)">
         <g transform="translate(720, 815)">
-          <!-- Khung viền trắng sticker bao quanh chữ Ü -->
+          <!-- Lớp chiều sâu đùn khối 3D phía dưới -->
+          <path d="M -92 -50 L -92 50 C -92 120, 92 120, 92 50 L 92 -50"
+                fill="none" stroke="url(#umlaut3DGoldSide)" stroke-width="34" stroke-linecap="round"/>
+          <!-- Mặt chính chữ U 3D vàng rực -->
           <path d="M -92 -65 L -92 35 C -92 105, 92 105, 92 35 L 92 -65"
-                fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
-          <!-- Nét chữ U màu vàng rực rỡ (đồng thời tạo dáng khuôn miệng cười lớn) -->
-          <path d="M -92 -65 L -92 35 C -92 105, 92 105, 92 35 L 92 -65"
-                fill="none" stroke="#FFD23F" stroke-width="30" stroke-linecap="round"/>
-          <!-- Đường cười tinh nghịch bên trong lòng chữ U -->
+                fill="none" stroke="url(#umlaut3DGold)" stroke-width="34" stroke-linecap="round"/>
+          <!-- Đường highlights 3D nổi bật trên cạnh chữ U -->
+          <path d="M -92 -55 L -92 35 C -92 92, 68 96, 86 45"
+                fill="none" stroke="#FFFBEB" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+          <!-- Nét cười ấm áp bên trong lòng chữ U -->
           <path d="M -38 22 Q 0 54 38 22" fill="none" stroke="#FF7A2F" stroke-width="9" stroke-linecap="round"/>
-          <!-- Hai dấu chấm Umlaut vàng phía trên chữ U biến thành đôi mắt to nhìn lên chữ -->
+
+          <!-- Hai dấu chấm Umlaut 3D phía trên chữ U biến thành đôi mắt to nhìn lên chữ -->
           <g class="googly-eye" data-cx="-46" data-cy="-122" data-max="14">
-            <circle cx="-46" cy="-122" r="42" fill="#FFFFFF" stroke="#FFD23F" stroke-width="7"/>
+            <circle cx="-41" cy="-116" r="43" fill="#78350F" opacity="0.45"/>
+            <circle cx="-46" cy="-122" r="43" fill="#FFFFFF" stroke="url(#umlaut3DGold)" stroke-width="8"/>
             <circle class="googly-pupil" cx="-42" cy="-136" r="19" fill="#18122B"/>
-            <circle cx="-35" cy="-143" r="5" fill="#FFFFFF"/>
+            <circle cx="-35" cy="-143" r="6" fill="#FFFFFF"/>
           </g>
           <g class="googly-eye" data-cx="46" data-cy="-122" data-max="14">
-            <circle cx="46" cy="-122" r="42" fill="#FFFFFF" stroke="#FFD23F" stroke-width="7"/>
+            <circle cx="51" cy="-116" r="43" fill="#78350F" opacity="0.45"/>
+            <circle cx="46" cy="-122" r="43" fill="#FFFFFF" stroke="url(#umlaut3DGold)" stroke-width="8"/>
             <circle class="googly-pupil" cx="42" cy="-136" r="19" fill="#18122B"/>
-            <circle cx="49" cy="-143" r="5" fill="#FFFFFF"/>
+            <circle cx="49" cy="-143" r="6" fill="#FFFFFF"/>
           </g>
         </g>
       </g>
@@ -1448,20 +1546,23 @@ kbd {
 
     <!-- NỘI DUNG CHỮ CHÀO Ở GIỮA -->
     <div class="intro-center-content">
-      <!-- Đôi mắt Umlaut Googly Eyes gắn ngay trên câu chào -->
+      <!-- Đôi mắt 3D Googly Eyes gắn ngay trên câu chào -->
       <svg class="intro-top-eyes" viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg">
-        <g class="googly-eye" data-cx="40" data-cy="35" data-max="11">
-          <circle cx="40" cy="35" r="31" fill="#FFFFFF"/>
-          <circle class="googly-pupil" cx="44" cy="37" r="15" fill="#18122B"/>
+        <g class="googly-eye" data-cx="40" data-cy="34" data-max="11">
+          <circle cx="42" cy="37" r="31" fill="#0D091A" opacity="0.5"/>
+          <circle cx="40" cy="34" r="31" fill="#FFFFFF" stroke="#FFD23F" stroke-width="4"/>
+          <circle class="googly-pupil" cx="44" cy="36" r="15" fill="#18122B"/>
+          <circle cx="49" cy="31" r="4.5" fill="#FFFFFF"/>
         </g>
-        <g class="googly-eye" data-cx="100" data-cy="35" data-max="11">
-          <circle cx="100" cy="35" r="31" fill="#FFFFFF"/>
-          <circle class="googly-pupil" cx="96" cy="37" r="15" fill="#18122B"/>
+        <g class="googly-eye" data-cx="100" data-cy="34" data-max="11">
+          <circle cx="102" cy="37" r="31" fill="#0D091A" opacity="0.5"/>
+          <circle cx="100" cy="34" r="31" fill="#FFFFFF" stroke="#FF7262" stroke-width="4"/>
+          <circle class="googly-pupil" cx="96" cy="36" r="15" fill="#18122B"/>
+          <circle cx="101" cy="31" r="4.5" fill="#FFFFFF"/>
         </g>
       </svg>
 
       <h1 class="intro-headline">CÙNG MỎ NEO<br />HỌC TIẾNG ĐỨC</h1>
-      <div class="intro-sticker">⚓ Ä • Ö • Ü • Deutsch A1</div>
 
       <div class="intro-controls-bar">
         <div class="intro-timer-track">
