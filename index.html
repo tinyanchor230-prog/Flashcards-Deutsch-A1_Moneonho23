@@ -1514,16 +1514,16 @@ kbd {
 
   <header class="topbar">
     <div class="brand">
-      <span class="flag">🇩🇪</span>
+      <span class="flag">⚓</span>
       <div>
-        <h1>Deutsch Flashcards</h1>
-        <p id="stats-summary">Đang tải dữ liệu từ Google Sheets...</p>
+        <h1 id="brand-title">CÙNG MỎ NEO HỌC TIẾNG ĐỨC</h1>
+        <p id="stats-summary" class="hidden">Đang tải dữ liệu từ Google Sheets...</p>
       </div>
     </div>
 
     <div class="header-right">
-      <button type="button" class="sound-toggle-btn" id="btn-replay-intro" title="Xem lại màn hình chào 5 giây">🎬 Intro</button>
-      <button type="button" class="sound-toggle-btn" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
+      <button type="button" class="sound-toggle-btn hidden" id="btn-replay-intro" title="Xem lại màn hình chào 5 giây">🎬 Intro</button>
+      <button type="button" class="sound-toggle-btn hidden" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
         👏😆 Âm thanh: Vỗ tay &amp; Cười
       </button>
 
@@ -1890,7 +1890,7 @@ kbd {
       </section>
 
       <!-- Chú thích thang màu biểu cảm -->
-      <div class="mood-legend-bar">
+      <div class="mood-legend-bar hidden">
         <span class="m-dot m-green">😄 Đúng / Đã thuộc</span>
         <span class="m-dot m-yellow">😋 Sai ít</span>
         <span class="m-dot m-orange">😮 Sai nhiều hơn ít</span>
@@ -1899,7 +1899,7 @@ kbd {
       </div>
 
       <!-- Dự phòng tải CSV thủ công -->
-      <details class="fallback-box">
+      <details class="fallback-box hidden">
         <summary>⚙️ Cấu hình nguồn dữ liệu / Tải file CSV thủ công</summary>
         <p>
           Nếu trình duyệt báo lỗi không tải được Google Sheet, hãy đảm bảo bạn đã bật quyền
@@ -3185,6 +3185,7 @@ document.getElementById("csv-file-input").addEventListener("change", (e) => {
     const tCount = new Set(allCards.map(c => c.topic)).size;
     document.getElementById("stats-summary").textContent =
       `Đã nạp ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ file CSV`;
+    document.getElementById("stats-summary").classList.add("hidden");
     populateFilters();
     applyFilters();
   };
@@ -3219,6 +3220,7 @@ async function init() {
     const tCount = new Set(allCards.map(c => c.topic)).size;
     document.getElementById("stats-summary").textContent =
       `Đồng bộ thành công ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ Google Sheets`;
+    document.getElementById("stats-summary").classList.add("hidden");
     populateFilters();
     applyFilters();
   } catch (err) {
