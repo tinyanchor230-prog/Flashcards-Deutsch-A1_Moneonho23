@@ -1145,9 +1145,342 @@ kbd {
   }
 }
 
+  
+/* ================================================================== */
+/* MÀN HÌNH INTRO 5 GIÂY (PHONG CÁCH GOOGLY EYES - CÙNG MỎ NEO)       */
+/* ================================================================== */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 45%, #2f264f 0%, #211a38 65%, #18122b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-overlay.intro-hide {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.intro-scene-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Chuyển động nhún nhẹ cho các nhân vật biểu cảm */
+.intro-char-tl {
+  transform-origin: 260px 180px;
+  animation: introFloatTL 3.2s ease-in-out infinite;
+}
+.intro-char-tr {
+  transform-origin: 1180px 240px;
+  animation: introFloatTR 3.6s ease-in-out infinite;
+}
+.intro-char-bl {
+  transform-origin: 140px 660px;
+  animation: introFloatSide 3.4s ease-in-out infinite;
+}
+.intro-char-br {
+  transform-origin: 1300px 650px;
+  animation: introFloatSide 3.1s ease-in-out infinite reverse;
+}
+.intro-char-bc {
+  transform-origin: 720px 880px;
+  animation: introBounceBottom 2.8s ease-in-out infinite;
+}
+.intro-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: introTwinkle 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes introFloatTL {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(8px, 10px) rotate(2deg); }
+}
+@keyframes introFloatTR {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(-8px, 8px) rotate(-2.5deg); }
+}
+@keyframes introFloatSide {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes introBounceBottom {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.02); }
+}
+@keyframes introTwinkle {
+  0% { transform: scale(0.88) rotate(-6deg); opacity: 0.78; }
+  100% { transform: scale(1.12) rotate(8deg); opacity: 1; }
+}
+
+/* Khối chữ chào chính giữa */
+.intro-center-content {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 20px 24px;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: introPopIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes introPopIn {
+  0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.intro-top-eyes {
+  width: 124px;
+  height: 62px;
+  margin-bottom: -6px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28));
+}
+
+.intro-headline {
+  font-size: clamp(2.1rem, 5.4vw, 3.85rem);
+  font-weight: 900;
+  line-height: 1.12;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 24px rgba(14, 10, 28, 0.45);
+  margin-bottom: 14px;
+}
+
+.intro-sticker {
+  display: inline-block;
+  background: #ffffff;
+  color: #211a38;
+  font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+  font-weight: 800;
+  padding: 7px 18px;
+  border-radius: 12px;
+  transform: rotate(-4deg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  margin-bottom: 22px;
+}
+
+.intro-controls-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-timer-track {
+  width: 220px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.intro-timer-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ffd23f 0%, #ff7a2f 50%, #7bc950 100%);
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.intro-skip-btn {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.intro-skip-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
+}
+
   </style>
 </head>
 <body>
+  <!-- ================================================================== -->
+  <!-- MÀN HÌNH INTRO 5 GIÂY: CÙNG MỎ NEO HỌC TIẾNG ĐỨC                   -->
+  <!-- ================================================================== -->
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Chào mừng cùng Mỏ Neo học tiếng Đức">
+    <svg class="intro-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pinkCapsuleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF5B37"/>
+          <stop offset="55%" stop-color="#FF789E"/>
+          <stop offset="100%" stop-color="#FF9AD5"/>
+        </linearGradient>
+      </defs>
+
+      <!-- CÁC NGÔI SAO & LẤP LÁNH TRANG TRÍ -->
+      <g class="intro-star">
+        <path d="M 885 110 L 897 142 L 931 144 L 904 165 L 913 198 L 885 179 L 857 198 L 866 165 L 839 144 L 873 142 Z" fill="#FF4B3E"/>
+      </g>
+      <g class="intro-star" style="animation-delay: 0.4s">
+        <path d="M 330 495 L 343 526 L 376 530 L 351 552 L 358 585 L 330 568 L 302 585 L 309 552 L 284 530 L 317 526 Z" fill="#6320EE"/>
+      </g>
+      <g class="intro-star" style="animation-delay: 0.7s">
+        <path d="M 1075 495 L 1085 520 L 1112 523 L 1091 540 L 1098 566 L 1075 552 L 1052 566 L 1059 540 L 1038 523 L 1065 520 Z" fill="#6320EE"/>
+      </g>
+      <!-- Chấm sao 4 cánh nhỏ -->
+      <path class="intro-star" d="M 550 155 Q 558 180 582 188 Q 558 196 550 220 Q 542 196 518 188 Q 542 180 550 155 Z" fill="#FF8C42"/>
+      <path class="intro-star" style="animation-delay: 0.5s" d="M 980 595 Q 988 618 1010 625 Q 988 632 980 655 Q 972 632 950 625 Q 972 618 980 595 Z" fill="#29C7AC"/>
+      <path class="intro-star" style="animation-delay: 0.9s" d="M 445 635 Q 452 654 470 660 Q 452 666 445 685 Q 438 666 420 660 Q 438 654 445 635 Z" fill="#FF4B3E"/>
+      <circle cx="480" cy="240" r="8" fill="#FF8C42"/>
+      <circle cx="965" cy="235" r="7" fill="#FFD23F"/>
+      <circle cx="1145" cy="445" r="8" fill="#FF5B37"/>
+
+      <!-- 1. NHÂN VẬT GÓC TRÊN TRÁI (VIÊN NHỘNG HỒNG CAM NGHIÊNG ĐẦU) -->
+      <g class="intro-char-tl">
+        <g transform="translate(215, 135) rotate(38)">
+          <!-- Tay / tai nhỏ màu vàng -->
+          <path d="M -92 40 L -116 28 M -92 40 L -112 56" stroke="#FFD23F" stroke-width="11" stroke-linecap="round"/>
+          <path d="M 92 40 L 116 28 M 92 40 L 112 56" stroke="#FFD23F" stroke-width="11" stroke-linecap="round"/>
+          <!-- Thân bo tròn dài -->
+          <rect x="-92" y="-210" width="184" height="330" rx="92" fill="url(#pinkCapsuleGrad)"/>
+          <!-- Miệng nhỏ xinh & chấm mũi -->
+          <path d="M -16 -14 Q 0 2 16 -14" fill="none" stroke="#211A38" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="0" cy="6" r="3.5" fill="#211A38"/>
+          <!-- Cặp mắt tròn -->
+          <g class="googly-eye" data-cx="-32" data-cy="42" data-max="11">
+            <circle cx="-32" cy="42" r="30" fill="#FFFFFF"/>
+            <circle class="googly-pupil" cx="-26" cy="48" r="14" fill="#18122B"/>
+          </g>
+          <g class="googly-eye" data-cx="32" data-cy="42" data-max="11">
+            <circle cx="32" cy="42" r="30" fill="#FFFFFF"/>
+            <circle class="googly-pupil" cx="38" cy="48" r="14" fill="#18122B"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- 2. NHÂN VẬT GÓC TRÊN PHẢI (BÔNG HOA CAM ĐEO KÍNH) -->
+      <g class="intro-char-tr">
+        <!-- Cành xanh lá uốn cong -->
+        <path d="M 1245 315 Q 1345 430 1385 565" fill="none" stroke="#18B26B" stroke-width="26" stroke-linecap="round"/>
+        <!-- Cánh hoa cam 4 thùy -->
+        <g transform="translate(1185, 225) rotate(-8)">
+          <circle cx="-58" cy="-48" r="68" fill="#FF6B2B"/>
+          <circle cx="58" cy="-48" r="68" fill="#FF6B2B"/>
+          <circle cx="-58" cy="48" r="68" fill="#FF6B2B"/>
+          <circle cx="58" cy="48" r="68" fill="#FF6B2B"/>
+          <rect x="-65" y="-55" width="130" height="110" rx="30" fill="#FF6B2B"/>
+          <!-- Gọng kính tròn -->
+          <line x1="-108" y1="-12" x2="-74" y2="-10" stroke="#18122B" stroke-width="6" stroke-linecap="round"/>
+          <line x1="74" y1="-10" x2="108" y2="-12" stroke="#18122B" stroke-width="6" stroke-linecap="round"/>
+          <line x1="-8" y1="-10" x2="8" y2="-10" stroke="#18122B" stroke-width="6"/>
+          <!-- Mắt trái & phải trong kính -->
+          <g class="googly-eye" data-cx="-40" data-cy="-10" data-max="11">
+            <circle cx="-40" cy="-10" r="32" fill="#FFFFFF" stroke="#18122B" stroke-width="5"/>
+            <circle class="googly-pupil" cx="-48" cy="-8" r="14" fill="#18122B"/>
+          </g>
+          <g class="googly-eye" data-cx="40" data-cy="-10" data-max="11">
+            <circle cx="40" cy="-10" r="32" fill="#FFFFFF" stroke="#18122B" stroke-width="5"/>
+            <circle class="googly-pupil" cx="32" cy="-8" r="14" fill="#18122B"/>
+          </g>
+          <!-- Miệng gạch ngang biểu cảm -->
+          <line x1="-42" y1="44" x2="42" y2="44" stroke="#18122B" stroke-width="7" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- 3. NHÂN VẬT CẠNH TRÁI (KHỐI TÍM XANH + BÓNG TỐI GÓC DƯỚI) -->
+      <g class="intro-char-bl">
+        <path d="M -30 515 C 85 505, 165 565, 165 655 C 165 745, 85 795, -30 785 Z" fill="#4B19F5"/>
+        <g class="googly-eye" data-cx="52" data-cy="635" data-max="11">
+          <circle cx="52" cy="635" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="60" cy="628" r="14" fill="#18122B"/>
+        </g>
+        <g class="googly-eye" data-cx="114" data-cy="635" data-max="11">
+          <circle cx="114" cy="635" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="122" cy="628" r="14" fill="#18122B"/>
+        </g>
+        <!-- Nhân vật bóng tối lấp ló góc dưới trái -->
+        <path d="M -20 775 Q 75 745 130 910 L -20 910 Z" fill="#120D22"/>
+        <g class="googly-eye" data-cx="48" data-cy="840" data-max="8">
+          <circle cx="48" cy="840" r="24" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="53" cy="834" r="11" fill="#18122B"/>
+        </g>
+      </g>
+
+      <!-- 4. NHÂN VẬT CẠNH PHẢI (MÀU XANH NGỌC LỤC BẢO) -->
+      <g class="intro-char-br">
+        <path d="M 1470 510 C 1355 500, 1275 565, 1275 660 C 1275 755, 1355 805, 1470 795 Z" fill="#10B981"/>
+        <g class="googly-eye" data-cx="1325" data-cy="640" data-max="11">
+          <circle cx="1325" cy="640" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="1317" cy="632" r="14" fill="#18122B"/>
+        </g>
+        <g class="googly-eye" data-cx="1387" data-cy="640" data-max="11">
+          <circle cx="1387" cy="640" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="1379" cy="632" r="14" fill="#18122B"/>
+        </g>
+      </g>
+
+      <!-- 5. NHÂN VẬT CHÍNH DƯỚI ĐÁY (MẶT TRÒN VÀNG CƯỜI LỚN NHÌN LÊN CÂU CHÀO) -->
+      <g class="intro-char-bc">
+        <circle cx="720" cy="895" r="255" fill="#FFD23F"/>
+        <!-- Hai má hồng cam -->
+        <circle cx="545" cy="835" r="46" fill="#FF7A2F" opacity="0.88"/>
+        <circle cx="895" cy="835" r="46" fill="#FF7A2F" opacity="0.88"/>
+        <!-- Miệng cười cong lớn -->
+        <path d="M 658 835 Q 720 890 782 835" fill="none" stroke="#18122B" stroke-width="11" stroke-linecap="round"/>
+        <!-- Đôi mắt to nhìn lên chữ -->
+        <g class="googly-eye" data-cx="662" data-cy="755" data-max="15">
+          <circle cx="662" cy="755" r="46" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="666" cy="738" r="21" fill="#18122B"/>
+          <circle cx="673" cy="730" r="6" fill="#FFFFFF"/>
+        </g>
+        <g class="googly-eye" data-cx="778" data-cy="755" data-max="15">
+          <circle cx="778" cy="755" r="46" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="774" cy="738" r="21" fill="#18122B"/>
+          <circle cx="781" cy="730" r="6" fill="#FFFFFF"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- NỘI DUNG CHỮ CHÀO Ở GIỮA -->
+    <div class="intro-center-content">
+      <!-- Đôi mắt Googly Eyes gắn ngay trên chữ -->
+      <svg class="intro-top-eyes" viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg">
+        <g class="googly-eye" data-cx="40" data-cy="35" data-max="11">
+          <circle cx="40" cy="35" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="44" cy="37" r="15" fill="#18122B"/>
+        </g>
+        <g class="googly-eye" data-cx="100" data-cy="35" data-max="11">
+          <circle cx="100" cy="35" r="31" fill="#FFFFFF"/>
+          <circle class="googly-pupil" cx="96" cy="37" r="15" fill="#18122B"/>
+        </g>
+      </svg>
+
+      <h1 class="intro-headline">CÙNG MỎ NEO<br />HỌC TIẾNG ĐỨC</h1>
+      <div class="intro-sticker">⚓ Deutsch A1 Flashcards</div>
+
+      <div class="intro-controls-bar">
+        <div class="intro-timer-track">
+          <div class="intro-timer-fill" id="intro-timer-fill"></div>
+        </div>
+        <button type="button" class="intro-skip-btn" id="btn-skip-intro">
+          Vào học ngay (<span id="intro-seconds">5</span>s) →
+        </button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <span class="flag">🇩🇪</span>
@@ -1158,6 +1491,7 @@ kbd {
     </div>
 
     <div class="header-right">
+      <button type="button" class="sound-toggle-btn" id="btn-replay-intro" title="Xem lại màn hình chào 5 giây">🎬 Intro</button>
       <button type="button" class="sound-toggle-btn" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
         👏😆 Âm thanh: Vỗ tay &amp; Cười
       </button>
@@ -2862,6 +3196,96 @@ async function init() {
     console.error(err);
   }
 }
+
+
+// ============================================================================
+// MÀN HÌNH INTRO 5 GIÂY + MẮT GOOGLY EYES CHUYỂN ĐỘNG THEO CHUỘT
+// ============================================================================
+(function setupIntroScreen() {
+  const overlay = document.getElementById("intro-overlay");
+  const fillBar = document.getElementById("intro-timer-fill");
+  const secLabel = document.getElementById("intro-seconds");
+  const skipBtn = document.getElementById("btn-skip-intro");
+  const replayBtn = document.getElementById("btn-replay-intro");
+  const eyeGroups = Array.from(document.querySelectorAll(".googly-eye"));
+
+  if (!overlay) return;
+
+  const DURATION_MS = 5000;
+  let startTime = performance.now();
+  let rafId = null;
+  let dismissed = false;
+
+  // Hiệu ứng tròng đen liếc theo vị trí chuột / chạm
+  function moveEyesTo(clientX, clientY) {
+    if (dismissed) return;
+    const vw = window.innerWidth || 1;
+    const vh = window.innerHeight || 1;
+    const nx = (clientX / vw) * 2 - 1; // -1 .. 1
+    const ny = (clientY / vh) * 2 - 1;
+
+    eyeGroups.forEach((g) => {
+      const pupil = g.querySelector(".googly-pupil");
+      if (!pupil) return;
+      const cx = parseFloat(g.dataset.cx || "0");
+      const cy = parseFloat(g.dataset.cy || "0");
+      const maxOffset = parseFloat(g.dataset.max || "10");
+      pupil.setAttribute("cx", (cx + nx * maxOffset).toFixed(1));
+      pupil.setAttribute("cy", (cy + ny * maxOffset).toFixed(1));
+    });
+  }
+
+  window.addEventListener("mousemove", (e) => moveEyesTo(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) {
+      moveEyesTo(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  function closeIntro() {
+    if (dismissed) return;
+    dismissed = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    overlay.classList.add("intro-hide");
+    setTimeout(() => {
+      overlay.style.display = "none";
+    }, 680);
+  }
+
+  function tick(now) {
+    if (dismissed) return;
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / DURATION_MS, 1);
+    if (fillBar) fillBar.style.width = `${(progress * 100).toFixed(1)}%`;
+    if (secLabel) {
+      const rem = Math.max(0, Math.ceil((DURATION_MS - elapsed) / 1000));
+      secLabel.textContent = String(rem);
+    }
+    if (progress >= 1) {
+      closeIntro();
+    } else {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function startIntro() {
+    dismissed = false;
+    overlay.style.display = "flex";
+    void overlay.offsetWidth;
+    overlay.classList.remove("intro-hide");
+    if (fillBar) fillBar.style.width = "0%";
+    if (secLabel) secLabel.textContent = "5";
+    startTime = performance.now();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  if (skipBtn) skipBtn.addEventListener("click", closeIntro);
+  if (replayBtn) replayBtn.addEventListener("click", startIntro);
+
+  // Bắt đầu đếm ngược 5 giây ngay khi mở trang
+  startIntro();
+})();
 
 init();
 
