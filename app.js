@@ -11,6 +11,9 @@ const STORAGE_KEY = "deutsch_flashcards_progress_v1";
 let allCards = [];
 let filteredCards = [];
 let currentIndex = 0;
+let currentView = "flashcard"; // "flashcard" | "typing"
+let typingChecked = false;
+let hintStep = 0;
 let progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 const imageCache = new Map();
 
@@ -22,6 +25,13 @@ const elTopic = document.getElementById("topic-select");
 const elPos = document.getElementById("pos-select");
 const elSearch = document.getElementById("search-input");
 const elCard = document.getElementById("flashcard");
+
+const elFlashcardStage = document.getElementById("flashcard-stage");
+const elTypingStage = document.getElementById("typing-stage");
+const elTabFlashcard = document.getElementById("tab-flashcard");
+const elTabTyping = document.getElementById("tab-typing");
+const elTypingInput = document.getElementById("typing-input");
+const elTypingFeedback = document.getElementById("typing-feedback");
 
 // ============================================================================
 // 1. PARSER CSV CHUẨN RFC-4180 + XỬ LÝ Ô GỘP (MERGED CELLS)
@@ -127,7 +137,24 @@ function transformSheetRows(rows) {
 }
 
 // ============================================================================
-// 2. BỘ LỌC THEO KAPITEL / CHỦ ĐỀ / TỪ LOẠI
+// 2. CHUYỂN ĐỔI CHẾ ĐỘ LẬT THẺ / GÕ KIỂM TRA
+// ============================================================================
+function switchView(view) {
+  currentView = view;
+  elTabFlashcard.classList.toggle("active", view === "flashcard");
+  elTabTyping.classList.toggle("active", view === "typing");
+
+  elFlashcardStage.classList.toggle("hidden", view !== "flashcard");
+  elTypingStage.classList.toggle("hidden", view !== "typing");
+
+  renderCard();
+}
+
+elTabFlashcard.addEventListener("click", () => switchView("flashcard"));
+elTabTyping.addEventListener("click", () => switchView("typing"));
+
+// ============================================================================
+// 3. BỘ LỌC THEO KAPITEL / CHỦ ĐỀ / TỪ LOẠI
 // ============================================================================
 function populateFilters() {
   const kapitels = [...new Set(allCards.map(c => c.kapitel))];
@@ -201,7 +228,7 @@ function applyFilters() {
 }
 
 // ============================================================================
-// 3. HIỂN THỊ THẺ, PHÂN MÀU GIỚI/ĐỘNG TỪ & ẢNH MINH HỌA
+// 4. HIỂN THỊ THẺ, PHÂN MÀU GIỚI/ĐỘNG TỪ & ẢNH MINH HỌA
 // ============================================================================
 function getCardThemeClass(card) {
   const art = card.article.toLowerCase();
@@ -211,6 +238,16 @@ function getCardThemeClass(card) {
   if (art.includes("/")) return "theme-dual";
   if (card.wortart === "Verb") return "theme-verb";
   return "theme-other";
+}
+
+function getWordColorClass(card) {
+  const art = card.article.toLowerCase();
+  if (art === "der") return "color-der";
+  if (art === "die") return "color-die";
+  if (art === "das") return "color-das";
+  if (art.includes("/")) return "color-dual";
+  if (card.wortart === "Verb") return "color-verb";
+  return "color-other";
 }
 
 function highlightWordInExample(example, word) {
@@ -262,13 +299,14 @@ async function renderCard() {
     document.getElementById("front-word").textContent = "Không có thẻ phù hợp";
     document.getElementById("front-plural").textContent = "Hãy thử đổi bộ lọc Kapitel hoặc Chủ đề";
     document.getElementById("front-ipa").textContent = "";
+    document.getElementById("type-meaning").textContent = "Không có thẻ phù hợp";
     return;
   }
 
   const card = filteredCards[currentIndex];
   elCard.classList.add(getCardThemeClass(card));
 
-  // Mặt trước
+  // --- Cập nhật Mặt Lật Thẻ ---
   document.getElementById("front-kapitel").textContent = card.kapitel;
   document.getElementById("front-topic").textContent = card.topic;
   document.getElementById("front-pos").textContent = card.wortart || "Từ vựng";
@@ -277,12 +315,33 @@ async function renderCard() {
   document.getElementById("front-plural").textContent = card.plural ? `Số nhiều: ${card.plural}` : "";
   document.getElementById("front-ipa").textContent = card.ipa ? `[ ${card.ipa} ]` : "";
 
-  // Mặt sau
   document.getElementById("back-word-mini").textContent = `${card.article ? card.article + " " : ""}${card.word}`;
   document.getElementById("back-pos").textContent = card.wortart || "Từ vựng";
   document.getElementById("back-meaning").textContent = card.meaning;
   document.getElementById("back-meaning-ai").textContent = card.meaningAI ? `Gợi ý AI: ${card.meaningAI}` : "";
   document.getElementById("back-example").innerHTML = highlightWordInExample(card.example, card.word);
+
+  // --- Cập nhật Mặt Gõ Kiểm Tra ---
+  typingChecked = false;
+  hintStep = 0;
+  document.getElementById("type-kapitel").textContent = card.kapitel;
+  document.getElementById("type-topic").textContent = card.topic;
+  document.getElementById("type-pos").textContent = card.wortart || "Từ vựng";
+  document.getElementById("type-meaning").textContent = card.meaning;
+  document.getElementById("type-meaning-ai").textContent = card.meaningAI ? `Gợi ý thêm: ${card.meaningAI}` : "";
+  document.getElementById("type-plural-hint").textContent =
+    card.wortart === "Nomen" && card.plural ? `Dạng số nhiều: ${card.plural}` : "";
+
+  elTypingInput.value = "";
+  elTypingInput.className = "";
+  elTypingInput.placeholder = card.article
+    ? "Gõ mạo từ + danh từ (VD: der Name)..."
+    : "Gõ từ hoặc cụm từ tiếng Đức...";
+  elTypingFeedback.classList.add("hidden");
+
+  if (currentView === "typing") {
+    setTimeout(() => elTypingInput.focus(), 50);
+  }
 
   // Tải ảnh minh họa nếu có
   const imgBox = document.getElementById("image-box");
@@ -297,13 +356,183 @@ async function renderCard() {
 }
 
 // ============================================================================
-// 4. PHÁT ÂM TIẾNG ĐỨC (WEB SPEECH API)
+// 5. LOGIC CHẤM ĐIỂM MẶT GÕ KIỂM TRA
 // ============================================================================
-function speakGerman(text, rate = 1.0) {
-  if (!("speechSynthesis" in window) || !text) {
-    alert("Trình duyệt của bạn chưa hỗ trợ đọc giọng nói.");
+function normalizeSpaces(str) {
+  return str.trim().replace(/\s+/g, " ");
+}
+
+function getAcceptedAnswers(card) {
+  const word = normalizeSpaces(card.word);
+  if (!card.article) return [word];
+
+  // Xử lý trường hợp mạo từ kép như "der/die"
+  const articles = card.article.split("/").map(a => a.trim()).filter(Boolean);
+  const list = articles.map(a => `${a} ${word}`);
+  list.push(`${card.article} ${word}`);
+  return [...new Set(list)];
+}
+
+function showTypingFeedback(statusType, titleText, userTyped, card, autoMark) {
+  typingChecked = true;
+
+  elTypingInput.classList.remove("input-correct", "input-warn", "input-wrong");
+  elTypingFeedback.classList.remove("hidden", "fb-correct", "fb-warn", "fb-wrong");
+
+  if (statusType === "correct") {
+    elTypingInput.classList.add("input-correct");
+    elTypingFeedback.classList.add("fb-correct");
+  } else if (statusType === "warn") {
+    elTypingInput.classList.add("input-warn");
+    elTypingFeedback.classList.add("fb-warn");
+  } else {
+    elTypingInput.classList.add("input-wrong");
+    elTypingFeedback.classList.add("fb-wrong");
+  }
+
+  document.getElementById("feedback-status").textContent = titleText;
+
+  const fullCorrect = card.article ? `${card.article} ${card.word}` : card.word;
+  const elCorrectWord = document.getElementById("feedback-correct-word");
+  elCorrectWord.textContent = fullCorrect;
+  elCorrectWord.className = `feedback-correct-word ${getWordColorClass(card)}`;
+
+  document.getElementById("feedback-ipa").textContent = card.ipa ? `[ ${card.ipa} ]` : "";
+  document.getElementById("feedback-user-typed").textContent = userTyped
+    ? `Bạn đã gõ: "${userTyped}"`
+    : "Bạn chưa nhập đáp án.";
+  document.getElementById("feedback-example").textContent = card.example
+    ? `Ví dụ: ${card.example}`
+    : "";
+
+  // Phát âm từ chuẩn để ghi nhớ
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(speakPhrase, 1.0);
+
+  // Tự động cập nhật trạng thái đã thuộc / cần ôn lại
+  if (autoMark) {
+    progressMap[card.id] = autoMark;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+    const total = filteredCards.length;
+    const knownCount = filteredCards.filter(c => progressMap[c.id] === "known").length;
+    document.getElementById("mastered-counter").textContent = `Đã thuộc: ${knownCount} / ${total}`;
+  }
+}
+
+function checkTypingAnswer() {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+
+  const userRaw = normalizeSpaces(elTypingInput.value);
+  const accepted = getAcceptedAnswers(card);
+  const wordOnly = normalizeSpaces(card.word);
+
+  // 1. Khớp chính xác hoàn toàn (cả mạo từ + chính tả + viết hoa)
+  if (accepted.includes(userRaw)) {
+    showTypingFeedback("correct", "✅ Chính xác hoàn toàn! Đã lưu vào mục Đã thuộc.", userRaw, card, "known");
     return;
   }
+
+  // 2. Đúng mạo từ & chữ cái nhưng sai viết hoa (ví dụ danh từ không viết hoa chữ cái đầu)
+  if (accepted.some(ans => ans.toLowerCase() === userRaw.toLowerCase())) {
+    const msg = card.wortart === "Nomen"
+      ? "⚠️ Đúng từ, nhưng danh từ tiếng Đức bắt buộc phải viết hoa chữ cái đầu!"
+      : "⚠️ Đúng từ, nhưng chưa chuẩn viết hoa/thường.";
+    showTypingFeedback("warn", msg, userRaw, card, "again");
+    return;
+  }
+
+  // 3. Danh từ gõ đúng từ nhưng quên hoặc sai mạo từ der/die/das
+  if (card.article && userRaw.toLowerCase() === wordOnly.toLowerCase()) {
+    showTypingFeedback(
+      "warn",
+      `⚠️ Đúng từ "${card.word}" nhưng bạn thiếu mạo từ (${card.article})!`,
+      userRaw,
+      card,
+      "again"
+    );
+    return;
+  }
+
+  // 4. Sai chính tả hoặc sai từ
+  showTypingFeedback(
+    "wrong",
+    "❌ Chưa chính xác — Thẻ đã được đưa vào danh sách Cần ôn lại.",
+    userRaw,
+    card,
+    "again"
+  );
+}
+
+// Nút kiểm tra & phím Enter trong ô gõ
+document.getElementById("btn-check-answer").addEventListener("click", () => {
+  if (!typingChecked) {
+    checkTypingAnswer();
+  } else {
+    document.getElementById("btn-next").click();
+  }
+});
+
+elTypingInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!typingChecked) {
+      checkTypingAnswer();
+    } else {
+      document.getElementById("btn-next").click();
+    }
+  }
+});
+
+// Chèn ký tự đặc biệt tiếng Đức tại vị trí con trỏ
+document.querySelectorAll(".umlaut-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const ch = btn.dataset.char;
+    const start = elTypingInput.selectionStart ?? elTypingInput.value.length;
+    const end = elTypingInput.selectionEnd ?? elTypingInput.value.length;
+    const val = elTypingInput.value;
+    elTypingInput.value = val.slice(0, start) + ch + val.slice(end);
+    elTypingInput.focus();
+    elTypingInput.setSelectionRange(start + ch.length, start + ch.length);
+  });
+});
+
+// Các nút trợ giúp trên mặt gõ
+document.getElementById("btn-type-listen").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(speakPhrase, 0.9);
+  elTypingInput.focus();
+});
+
+document.getElementById("btn-type-hint").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const fullTarget = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  hintStep = Math.min(hintStep + 2, fullTarget.length);
+  elTypingInput.value = fullTarget.slice(0, hintStep);
+  elTypingInput.focus();
+});
+
+document.getElementById("btn-type-reveal").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  showTypingFeedback("wrong", "👁️ Đã hiện đáp án (Đánh dấu Cần ôn lại)", normalizeSpaces(elTypingInput.value), card, "again");
+});
+
+document.getElementById("btn-feedback-speak").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(speakPhrase, 1.0);
+});
+
+// ============================================================================
+// 6. PHÁT ÂM TIẾNG ĐỨC (WEB SPEECH API)
+// ============================================================================
+function speakGerman(text, rate = 1.0) {
+  if (!("speechSynthesis" in window) || !text) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "de-DE";
@@ -317,7 +546,7 @@ function speakGerman(text, rate = 1.0) {
 }
 
 // ============================================================================
-// 5. SỰ KIỆN TƯƠNG TÁC & PHÍM TẮT
+// 7. SỰ KIỆN TƯƠNG TÁC & PHÍM TẮT
 // ============================================================================
 elCard.addEventListener("click", () => elCard.classList.toggle("is-flipped"));
 
@@ -385,10 +614,12 @@ elTopic.addEventListener("change", applyFilters);
 elPos.addEventListener("change", applyFilters);
 elSearch.addEventListener("input", applyFilters);
 
-// Phím tắt bàn phím
+// Phím tắt bàn phím (bỏ qua khi đang gõ trong ô input)
 document.addEventListener("keydown", (e) => {
-  if (document.activeElement === elSearch) return;
-  if (e.code === "Space") {
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === "INPUT" || activeTag === "SELECT") return;
+
+  if (e.code === "Space" && currentView === "flashcard") {
     e.preventDefault();
     elCard.classList.toggle("is-flipped");
   } else if (e.code === "ArrowRight") {
@@ -415,7 +646,7 @@ document.getElementById("csv-file-input").addEventListener("change", (e) => {
 });
 
 // ============================================================================
-// 6. KHỞI CHẠY & TẢI DỮ LIỆU TỪ GOOGLE SHEETS
+// 8. KHỞI CHẠY & TẢI DỮ LIỆU TỪ GOOGLE SHEETS
 // ============================================================================
 async function init() {
   try {
