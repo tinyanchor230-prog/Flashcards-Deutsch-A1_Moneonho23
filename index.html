@@ -4,7 +4,1148 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Deutsch Flashcards - Học, Gõ & Trắc Nghiệm Tiếng Đức</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+:root {
+  --bg: #95b3e3;
+  --surface: rgba(255, 255, 255, 0.94);
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: rgba(226, 232, 240, 0.92);
+  --shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+
+  /* Bảng màu phân loại giống danh từ & động từ tiếng Đức */
+  --der-color: #1d4ed8;
+  --der-bg: #eff6ff;
+  --der-border: #93c5fd;
+
+  --die-color: #dc2626;
+  --die-bg: #fef2f2;
+  --die-border: #fca5a5;
+
+  --das-color: #15803d;
+  --das-bg: #f0fdf4;
+  --das-border: #86efac;
+
+  --dual-color: #6d28d9;
+  --dual-bg: #f5f3ff;
+  --dual-border: #c4b5fd;
+
+  --verb-color: #b45309;
+  --verb-bg: #fffbeb;
+  --verb-border: #fcd34d;
+
+  --other-color: #0f766e;
+  --other-bg: #f0fdfa;
+  --other-border: #99f6e4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.topbar {
+  position: relative;
+  z-index: 10;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flag {
+  font-size: 2rem;
+}
+
+.brand h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.brand p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sound-toggle-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sound-toggle-btn:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.badge-der { color: var(--der-color); background: var(--der-bg); border-color: var(--der-border); }
+.badge-die { color: var(--die-color); background: var(--die-bg); border-color: var(--die-border); }
+.badge-das { color: var(--das-color); background: var(--das-bg); border-color: var(--das-border); }
+.badge-verb { color: var(--verb-color); background: var(--verb-bg); border-color: var(--verb-border); }
+.badge-other { color: var(--other-color); background: var(--other-bg); border-color: var(--other-border); }
+
+/* ================================================================== */
+/* VÙNG NỀN BIỂU CẢM TƯƠNG TÁC (6 MỨC ĐỘ ĐÚNG / SAI / THUỘC)          */
+/* ================================================================== */
+.workspace-wrapper {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow-x: hidden;
+  background-color: #95b3e3;
+  transition: background-color 0.4s ease;
+}
+
+.workspace-wrapper.mood-neutral    { background-color: #95b3e3; }
+.workspace-wrapper.mood-unmastered { background-color: #b5a4d5; }
+.workspace-wrapper.mood-happy      { background-color: #7bc950; }
+.workspace-wrapper.mood-minor      { background-color: #f7d154; }
+.workspace-wrapper.mood-medium     { background-color: #f39340; }
+.workspace-wrapper.mood-angry      { background-color: #e24a42; }
+
+.mood-bg-layer {
+  position: fixed;
+  inset: 0;
+  top: 64px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.mood-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.mood-slide svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.workspace-wrapper.mood-neutral .mood-slide-neutral {
+  opacity: 1;
+}
+
+.workspace-wrapper.mood-unmastered .mood-slide-unmastered {
+  opacity: 1;
+}
+
+.workspace-wrapper.mood-happy .mood-slide-happy {
+  opacity: 1;
+  animation: faceBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.workspace-wrapper.mood-minor .mood-slide-minor {
+  opacity: 1;
+  animation: faceWobble 0.5s ease;
+}
+
+.workspace-wrapper.mood-medium .mood-slide-medium {
+  opacity: 1;
+  animation: faceWobble 0.5s ease;
+}
+
+.workspace-wrapper.mood-angry .mood-slide-angry {
+  opacity: 1;
+  animation: faceShake 0.45s ease;
+}
+
+@keyframes faceBounce {
+  0% { transform: scale(0.95) translateY(8px); }
+  50% { transform: scale(1.02) translateY(-6px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes faceWobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.2deg); }
+  75% { transform: rotate(1.2deg); }
+}
+
+@keyframes faceShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: 740px;
+  margin: 18px auto 24px;
+  padding: 0 16px 40px;
+}
+
+/* Thanh chuyển đổi chế độ */
+.view-switcher {
+  display: flex;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 5px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  gap: 5px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #475569;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-group label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+select, input[type="search"] {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.progress-wrapper {
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 10px 16px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.progress-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.cycle-pill {
+  font-size: 0.78rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.mood-pill {
+  font-size: 0.8rem;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 700;
+  transition: all 0.25s ease;
+}
+
+.workspace-wrapper.mood-unmastered .mood-pill {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.workspace-wrapper.mood-happy .mood-pill {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.workspace-wrapper.mood-minor .mood-pill {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.workspace-wrapper.mood-medium .mood-pill {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.workspace-wrapper.mood-angry .mood-pill {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.progress-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #2563eb;
+  transition: width 0.25s ease;
+}
+
+/* Flashcard 3D */
+.stage {
+  perspective: 1200px;
+  margin-bottom: 18px;
+}
+
+.flashcard {
+  width: 100%;
+  min-height: 360px;
+  cursor: pointer;
+  outline: none;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard.is-flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+}
+
+/* Chủ đề màu động theo giống & từ loại */
+.theme-der .card-front { background: linear-gradient(180deg, rgba(239, 246, 255, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--der-border); }
+.theme-der .article, .theme-der .german-word { color: var(--der-color); }
+
+.theme-die .card-front { background: linear-gradient(180deg, rgba(254, 242, 242, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--die-border); }
+.theme-die .article, .theme-die .german-word { color: var(--die-color); }
+
+.theme-das .card-front { background: linear-gradient(180deg, rgba(240, 253, 244, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--das-border); }
+.theme-das .article, .theme-das .german-word { color: var(--das-color); }
+
+.theme-dual .card-front { background: linear-gradient(180deg, rgba(245, 243, 255, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--dual-border); }
+.theme-dual .article, .theme-dual .german-word { color: var(--dual-color); }
+
+.theme-verb .card-front { background: linear-gradient(180deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--verb-border); }
+.theme-verb .german-word { color: var(--verb-color); }
+
+.theme-other .card-front { background: linear-gradient(180deg, rgba(240, 253, 250, 0.96) 0%, rgba(255, 255, 255, 0.95) 45%); border-color: var(--other-border); }
+.theme-other .german-word { color: var(--other-color); }
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text);
+}
+
+.pill-topic {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.pill-quiz-badge {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill-pos {
+  margin-left: auto;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.word-area {
+  text-align: center;
+  margin: auto 0;
+  padding: 12px 0;
+}
+
+.word-main {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.article {
+  font-weight: 600;
+  opacity: 0.85;
+  margin-right: 6px;
+}
+
+.plural-text {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.ipa-text {
+  font-size: 1.05rem;
+  color: #475569;
+  font-family: "Lucida Sans Unicode", "DejaVu Sans", sans-serif;
+  margin-top: 6px;
+}
+
+.audio-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.btn-audio {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.btn-audio:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+}
+
+.flip-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+kbd {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.75rem;
+}
+
+/* Mặt sau */
+.back-content {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin: auto 0;
+}
+
+.back-main-info {
+  flex: 1;
+}
+
+.meaning-primary {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.meaning-ai {
+  font-size: 0.95rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.example-box {
+  background: #f8fafc;
+  border-left: 4px solid #3b82f6;
+  padding: 12px 14px;
+  border-radius: 0 10px 10px 0;
+}
+
+.example-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.btn-mini-audio {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.example-text {
+  font-size: 1.05rem;
+  color: #1e293b;
+}
+
+.example-text mark {
+  background: #fef08a;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.image-box {
+  width: 170px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.image-box img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.img-caption {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ================================================================== */
+/* MẶT GÕ KIỂM TRA & THẺ CHỌN ĐÁP ÁN                                  */
+/* ================================================================== */
+.typing-stage,
+.quiz-stage {
+  margin-bottom: 18px;
+}
+
+.typing-card,
+.quiz-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.typing-prompt,
+.quiz-prompt {
+  text-align: center;
+  padding: 6px 0;
+}
+
+.prompt-label,
+.quiz-instruction {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.typing-meaning {
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.typing-meaning-ai {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.typing-plural-hint {
+  font-size: 0.88rem;
+  color: #2563eb;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.typing-input-area {
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+#typing-input {
+  flex: 1;
+  padding: 13px 16px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  outline: none;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#typing-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#typing-input.input-correct {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+#typing-input.input-warn {
+  border-color: #eab308;
+  background: #fefce8;
+  color: #a16207;
+}
+
+#typing-input.input-medium {
+  border-color: #ea580c;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+#typing-input.input-wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.btn-check {
+  padding: 10px 20px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-check:hover {
+  background: #1d4ed8;
+}
+
+.umlaut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.umlaut-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.umlaut-btn {
+  width: 34px;
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.umlaut-btn:hover {
+  background: #e2e8f0;
+}
+
+.typing-helpers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-helper {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.btn-helper:hover {
+  background: #f1f5f9;
+}
+
+.typing-feedback {
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+.typing-feedback.fb-correct {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.typing-feedback.fb-warn {
+  background: #fefce8;
+  border-color: #fde047;
+}
+
+.typing-feedback.fb-medium {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.typing-feedback.fb-wrong {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.feedback-status {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.fb-correct .feedback-status { color: #15803d; }
+.fb-warn .feedback-status { color: #a16207; }
+.fb-medium .feedback-status { color: #c2410c; }
+.fb-wrong .feedback-status { color: #dc2626; }
+
+.feedback-word-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.feedback-correct-word {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.color-der { color: var(--der-color); }
+.color-die { color: var(--die-color); }
+.color-das { color: var(--das-color); }
+.color-dual { color: var(--dual-color); }
+.color-verb { color: var(--verb-color); }
+.color-other { color: var(--other-color); }
+
+.feedback-ipa {
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.feedback-user-typed {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.feedback-example {
+  font-size: 0.92rem;
+  color: #1e293b;
+  font-style: italic;
+}
+
+.next-enter-hint {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Thẻ chọn đáp án */
+.quiz-question-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.quiz-question-text {
+  font-size: clamp(1.55rem, 3.8vw, 2.25rem);
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.quiz-sub-hint {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.quiz-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quiz-opt-btn:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.quiz-opt-btn:disabled {
+  cursor: default;
+}
+
+.opt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.quiz-opt-btn.opt-correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.quiz-opt-btn.opt-correct .opt-key {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.quiz-opt-btn.opt-wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.quiz-opt-btn.opt-wrong .opt-key {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.quiz-result {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+
+.quiz-result.qr-correct {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.quiz-result.qr-wrong {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.quiz-result-title {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.qr-correct .quiz-result-title { color: #15803d; }
+.qr-wrong .quiz-result-title { color: #dc2626; }
+
+.quiz-result-detail {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.quiz-result-example {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.quiz-footer-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Nút điều hướng */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.actions button {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: all 0.15s;
+}
+
+.actions button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+.btn-known {
+  background: #dcfce7 !important;
+  color: #166534;
+  border-color: #86efac !important;
+}
+
+.btn-again {
+  background: #fef3c7 !important;
+  color: #92400e;
+  border-color: #fcd34d !important;
+}
+
+/* Thanh chú thích thang màu biểu cảm */
+.mood-legend-bar {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.m-dot {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #1e293b;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.m-green { border-left: 5px solid #7bc950; }
+.m-yellow { border-left: 5px solid #f7d154; }
+.m-orange { border-left: 5px solid #f39340; }
+.m-red { border-left: 5px solid #e24a42; }
+.m-lavender { border-left: 5px solid #b5a4d5; }
+
+.fallback-box {
+  margin-top: 18px;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.fallback-box summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fallback-box p {
+  margin: 10px 0;
+}
+
+@media (max-width: 640px) {
+  .flashcard, .flashcard-inner {
+    min-height: 440px;
+  }
+  .back-content {
+    flex-direction: column;
+  }
+  .image-box {
+    width: 100%;
+  }
+  .image-box img {
+    height: 160px;
+  }
+  .input-row {
+    flex-direction: column;
+  }
+  .btn-check {
+    padding: 12px;
+  }
+  .quiz-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -37,26 +1178,26 @@
       <div class="mood-slide mood-slide-neutral"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#95B3E3"/>
   <!-- Mắt trái siêu to -->
-  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="232" cy="372" r="74" fill="#231F20"/>
+  <circle cx="185" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="367" r="74" fill="#231F20"/>
   <!-- Mắt phải siêu to -->
-  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="1208" cy="372" r="74" fill="#231F20"/>
+  <circle cx="1255" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="367" r="74" fill="#231F20"/>
   <!-- Miệng gạch ngang điềm tĩnh cỡ lớn -->
-  <g transform="translate(720, 770) scale(2.15)">
+  <g transform="translate(720, 695) scale(1.9)">
     <line x1="-68" y1="0" x2="68" y2="0" stroke="#231F20" stroke-width="14" stroke-linecap="round"/>
   </g>
 </svg></div>
       <div class="mood-slide mood-slide-unmastered"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#B5A4D5"/>
   <!-- Mắt trái siêu to -->
-  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="232" cy="375" r="74" fill="#231F20"/>
+  <circle cx="185" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="370" r="74" fill="#231F20"/>
   <!-- Mắt phải siêu to -->
-  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="1208" cy="375" r="74" fill="#231F20"/>
+  <circle cx="1255" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="370" r="74" fill="#231F20"/>
   <!-- Miệng gợn sóng bối rối cỡ lớn -->
-  <g transform="translate(720, 770) scale(2.15)">
+  <g transform="translate(720, 695) scale(1.9)">
     <path d="M -76 0 L -50 -14 L -25 12 L 0 -14 L 25 12 L 50 -14 L 76 0"
           fill="none" stroke="#231F20" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
@@ -64,68 +1205,68 @@
       <div class="mood-slide mood-slide-happy"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#7BC950"/>
   <!-- Mắt trái siêu to -->
-  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="235" cy="358" r="74" fill="#231F20"/>
-  <circle cx="258" cy="332" r="20" fill="#FFFFFF"/>
-  <circle cx="218" cy="382" r="9" fill="#FFFFFF"/>
+  <circle cx="185" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="235" cy="353" r="74" fill="#231F20"/>
+  <circle cx="258" cy="327" r="20" fill="#FFFFFF"/>
+  <circle cx="218" cy="377" r="9" fill="#FFFFFF"/>
   <!-- Mắt phải siêu to -->
-  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="1205" cy="358" r="74" fill="#231F20"/>
-  <circle cx="1228" cy="332" r="20" fill="#FFFFFF"/>
-  <circle cx="1188" cy="382" r="9" fill="#FFFFFF"/>
+  <circle cx="1255" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="1205" cy="353" r="74" fill="#231F20"/>
+  <circle cx="1228" cy="327" r="20" fill="#FFFFFF"/>
+  <circle cx="1188" cy="377" r="9" fill="#FFFFFF"/>
   <!-- Miệng cười há to cỡ lớn với lưỡi đỏ hồng -->
-  <g transform="translate(720, 748) scale(2.15)">
-    <path d="M -96 -24 C -96 -34, 96 -34, 96 -24 C 96 36, 52 66, 0 66 C -52 66, -96 36, -96 -24 Z" fill="#231F20"/>
-    <path d="M -58 24 C -40 0, 40 0, 58 24 C 42 54, -42 54, -58 24 Z" fill="#E85A4F"/>
+  <g transform="translate(720, 678) scale(1.9)">
+    <path d="M -96 -22 C -96 -32, 96 -32, 96 -22 C 96 34, 52 62, 0 62 C -52 62, -96 34, -96 -22 Z" fill="#231F20"/>
+    <path d="M -58 22 C -40 0, 40 0, 58 22 C 42 50, -42 50, -58 22 Z" fill="#E85A4F"/>
   </g>
 </svg></div>
       <div class="mood-slide mood-slide-minor"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#F7D154"/>
   <!-- Mắt trái siêu to -->
-  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="235" cy="372" r="74" fill="#231F20"/>
-  <circle cx="256" cy="348" r="16" fill="#FFFFFF"/>
+  <circle cx="185" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="235" cy="367" r="74" fill="#231F20"/>
+  <circle cx="256" cy="343" r="16" fill="#FFFFFF"/>
   <!-- Mắt phải siêu to -->
-  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="1205" cy="372" r="74" fill="#231F20"/>
-  <circle cx="1226" cy="348" r="16" fill="#FFFFFF"/>
+  <circle cx="1255" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="1205" cy="367" r="74" fill="#231F20"/>
+  <circle cx="1226" cy="343" r="16" fill="#FFFFFF"/>
   <!-- Miệng mỉm cười cong lớn kèm lưỡi lè tinh nghịch -->
-  <g transform="translate(720, 745) scale(2.15)">
-    <path d="M -78 -14 Q 0 46 78 -14" fill="none" stroke="#231F20" stroke-width="14" stroke-linecap="round"/>
-    <path d="M -24 12 C -24 44, 16 44, 16 12 Z" fill="#E85A4F" stroke="#231F20" stroke-width="6" stroke-linejoin="round"/>
+  <g transform="translate(720, 676) scale(1.9)">
+    <path d="M -78 -14 Q 0 44 78 -14" fill="none" stroke="#231F20" stroke-width="14" stroke-linecap="round"/>
+    <path d="M -24 11 C -24 42, 16 42, 16 11 Z" fill="#E85A4F" stroke="#231F20" stroke-width="6" stroke-linejoin="round"/>
   </g>
 </svg></div>
       <div class="mood-slide mood-slide-medium"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#F39340"/>
   <!-- Mắt trái siêu to -->
-  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="232" cy="360" r="74" fill="#231F20"/>
+  <circle cx="185" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="355" r="74" fill="#231F20"/>
   <!-- Mắt phải siêu to -->
-  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
-  <circle cx="1208" cy="360" r="74" fill="#231F20"/>
+  <circle cx="1255" cy="365" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="355" r="74" fill="#231F20"/>
   <!-- Miệng tròn lo lắng cỡ lớn -->
-  <g transform="translate(720, 760) scale(2.15)">
-    <ellipse cx="0" cy="0" rx="62" ry="46" fill="#231F20"/>
-    <path d="M -44 16 C -28 -6, 28 -6, 44 16 C 28 42, -28 42, -44 16 Z" fill="#E85A4F"/>
+  <g transform="translate(720, 688) scale(1.9)">
+    <ellipse cx="0" cy="0" rx="62" ry="44" fill="#231F20"/>
+    <path d="M -44 15 C -28 -6, 28 -6, 44 15 C 28 40, -28 40, -44 15 Z" fill="#E85A4F"/>
   </g>
 </svg></div>
       <div class="mood-slide mood-slide-angry"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
   <rect width="1440" height="900" fill="#E24A42"/>
   <!-- Mắt trái siêu to + mí mắt cau xếch giận dữ -->
   <g>
-    <circle cx="185" cy="375" r="168" fill="#FFFFFF"/>
-    <circle cx="235" cy="386" r="74" fill="#231F20"/>
-    <polygon points="10,190 365,300 365,180 10,180" fill="#E24A42"/>
+    <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+    <circle cx="235" cy="381" r="74" fill="#231F20"/>
+    <polygon points="10,185 365,295 365,175 10,175" fill="#E24A42"/>
   </g>
   <!-- Mắt phải siêu to + mí mắt cau xếch giận dữ -->
   <g>
-    <circle cx="1255" cy="375" r="168" fill="#FFFFFF"/>
-    <circle cx="1205" cy="386" r="74" fill="#231F20"/>
-    <polygon points="1075,300 1430,190 1430,180 1075,180" fill="#E24A42"/>
+    <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+    <circle cx="1205" cy="381" r="74" fill="#231F20"/>
+    <polygon points="1075,295 1430,185 1430,175 1075,175" fill="#E24A42"/>
   </g>
   <!-- Miệng mếu giận dữ úp ngược cỡ lớn -->
-  <g transform="translate(720, 785) scale(2.15)">
-    <path d="M -74 16 Q 0 -42 74 16" fill="none" stroke="#231F20" stroke-width="15" stroke-linecap="round"/>
+  <g transform="translate(720, 705) scale(1.9)">
+    <path d="M -74 16 Q 0 -40 74 16" fill="none" stroke="#231F20" stroke-width="15" stroke-linecap="round"/>
   </g>
 </svg></div>
     </div>
@@ -405,6 +1546,1325 @@
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script>
+// ============================================================================
+// CẤU HÌNH GOOGLE SHEETS (ĐÃ GẮN SẴN FILE LERNEN DEUTSCH - TAB A1)
+// ============================================================================
+const SHEET_ID = "1HfkTVyow-pBYq5V4AzXurkSMwSjN9cwbz62hKZy3JZg";
+const SHEET_GID = "1542166450";
+
+const CSV_URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${SHEET_GID}`
+];
+const STORAGE_KEY = "deutsch_flashcards_progress_v1";
+const SOUND_PREF_KEY = "deutsch_flashcards_sound_mode_v1";
+const QUIZ_INTERVAL = 5; // Cứ 5 từ vựng sẽ xuất hiện 1 thẻ chọn đáp án
+
+// Trạng thái ứng dụng
+let allCards = [];
+let filteredCards = [];
+let currentIndex = 0;
+let currentView = "flashcard"; // "flashcard" | "typing" | "quiz"
+let previousStudyView = "flashcard";
+let typingChecked = false;
+let hintStep = 0;
+let wrongStreak = 0;
+let correctStreak = 0;
+
+// Chế độ âm thanh phản hồi: "both" | "clap" | "laugh" | "mute"
+let soundMode = localStorage.getItem(SOUND_PREF_KEY) || "both";
+let audioCtx = null;
+
+// Trạng thái chu kỳ 5 từ & thẻ trắc nghiệm
+let studiedCountInCycle = 0;
+let recentBatchCards = [];
+let activeQuiz = null;
+
+let progressMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+const imageCache = new Map();
+
+// Tham chiếu DOM
+const elWorkspace = document.getElementById("workspace-wrapper");
+const elMoodPill = document.getElementById("mood-status-pill");
+const elCycleBadge = document.getElementById("quiz-cycle-badge");
+const elSoundBtn = document.getElementById("btn-sound-mode");
+
+const elMode = document.getElementById("mode-select");
+const elKapitelGroup = document.getElementById("kapitel-group");
+const elKapitel = document.getElementById("kapitel-select");
+const elTopic = document.getElementById("topic-select");
+const elPos = document.getElementById("pos-select");
+const elSearch = document.getElementById("search-input");
+const elCard = document.getElementById("flashcard");
+
+const elFlashcardStage = document.getElementById("flashcard-stage");
+const elTypingStage = document.getElementById("typing-stage");
+const elQuizStage = document.getElementById("quiz-stage");
+const elMainActions = document.getElementById("main-actions");
+
+const elTabFlashcard = document.getElementById("tab-flashcard");
+const elTabTyping = document.getElementById("tab-typing");
+const elTabQuiz = document.getElementById("tab-quiz");
+
+const elTypingInput = document.getElementById("typing-input");
+const elTypingFeedback = document.getElementById("typing-feedback");
+
+// ============================================================================
+// 0. HIỆU ỨNG ÂM THANH PHẢN HỒI (VỖ TAY / TIẾNG CƯỜI / TIẾNG LẮC ĐẦU)
+// ============================================================================
+function getAudioContext() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function updateSoundButtonUI() {
+  const labels = {
+    both: "👏😆 Âm thanh: Vỗ tay & Cười",
+    clap: "👏 Âm thanh: Tiếng vỗ tay",
+    laugh: "😆 Âm thanh: Tiếng cười vui",
+    mute: "🔇 Âm thanh: Đang tắt"
+  };
+  elSoundBtn.textContent = labels[soundMode] || labels.both;
+}
+
+elSoundBtn.addEventListener("click", () => {
+  const order = ["both", "clap", "laugh", "mute"];
+  soundMode = order[(order.indexOf(soundMode) + 1) % order.length];
+  localStorage.setItem(SOUND_PREF_KEY, soundMode);
+  updateSoundButtonUI();
+  if (soundMode !== "mute") {
+    playCorrectSound();
+  }
+});
+
+// Tạo âm thanh tiếng vỗ tay rộn ràng (16 nhịp vỗ tay chồng lớp + chuông chúc mừng)
+function playApplauseSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Tạo buffer nhiễu trắng cho tiếng vỗ tay
+  const sampleRate = ctx.sampleRate;
+  const noiseLength = Math.floor(sampleRate * 0.08);
+  const noiseBuffer = ctx.createBuffer(1, noiseLength, sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < noiseLength; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.018));
+  }
+
+  const clapOffsets = [
+    0.00, 0.04, 0.09, 0.13, 0.18, 0.22, 0.27, 0.32,
+    0.37, 0.42, 0.48, 0.54, 0.60, 0.67, 0.74, 0.82
+  ];
+
+  clapOffsets.forEach((offset, idx) => {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1050 + (idx % 4) * 240;
+    filter.Q.value = 1.6;
+
+    const gain = ctx.createGain();
+    const fadeOut = 1 - idx / (clapOffsets.length + 3);
+    gain.gain.setValueAtTime(0.32 * fadeOut, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.075);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now + offset);
+  });
+
+  // Thêm 3 nốt chuông sáng vui tai đi kèm
+  [523.25, 659.25, 783.99].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now + i * 0.08);
+    gain.gain.setValueAtTime(0.11, now + i * 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.08);
+    osc.stop(now + i * 0.08 + 0.34);
+  });
+}
+
+// Tạo âm thanh tiếng cười vui nhộn ("ha-ha-ha-hí!")
+function playLaughSound() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const syllables = [
+    { t: 0.00, f1: 390, f2: 490, dur: 0.11 },
+    { t: 0.13, f1: 420, f2: 530, dur: 0.11 },
+    { t: 0.26, f1: 460, f2: 590, dur: 0.11 },
+    { t: 0.39, f1: 520, f2: 680, dur: 0.13 },
+    { t: 0.54, f1: 580, f2: 780, dur: 0.18 }
+  ];
+
+  syllables.forEach((s) => {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(s.f1, now + s.t);
+    osc.frequency.exponentialRampToValueAtTime(s.f2, now + s.t + s.dur * 0.65);
+    osc.frequency.exponentialRampToValueAtTime(s.f1 * 0.92, now + s.t + s.dur);
+
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1150, now + s.t);
+    filter.Q.value = 2.4;
+
+    gain.gain.setValueAtTime(0.001, now + s.t);
+    gain.gain.linearRampToValueAtTime(0.24, now + s.t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + s.t + s.dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now + s.t);
+    osc.stop(now + s.t + s.dur + 0.02);
+  });
+}
+
+// Tạo âm thanh lắc đầu khi làm sai ("ư-ừ / lắc đầu qua lại")
+function playHeadShakeSound(isHeavy = false) {
+  if (soundMode === "mute") return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 2 nhịp lắc đầu "ư - ừ" kèm dao động rung sang hai bên
+  const beats = isHeavy
+    ? [
+        { t: 0.00, startF: 250, endF: 215, dur: 0.17 },
+        { t: 0.20, startF: 215, endF: 155, dur: 0.28 }
+      ]
+    : [
+        { t: 0.00, startF: 310, endF: 275, dur: 0.15 },
+        { t: 0.18, startF: 275, endF: 220, dur: 0.22 }
+      ];
+
+  beats.forEach((b) => {
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+
+    osc.type = isHeavy ? "sawtooth" : "triangle";
+    osc.frequency.setValueAtTime(b.startF, now + b.t);
+    osc.frequency.exponentialRampToValueAtTime(b.endF, now + b.t + b.dur);
+
+    // LFO tạo hiệu ứng lắc đầu qua lại (~16 Hz)
+    lfo.frequency.value = 16;
+    lfoGain.gain.value = isHeavy ? 18 : 12;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = isHeavy ? 750 : 950;
+
+    gain.gain.setValueAtTime(0.001, now + b.t);
+    gain.gain.linearRampToValueAtTime(0.22, now + b.t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + b.t + b.dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    lfo.start(now + b.t);
+    osc.start(now + b.t);
+    lfo.stop(now + b.t + b.dur + 0.02);
+    osc.stop(now + b.t + b.dur + 0.02);
+  });
+}
+
+function playCorrectSound() {
+  if (soundMode === "mute") return;
+  correctStreak++;
+  if (soundMode === "clap") {
+    playApplauseSound();
+  } else if (soundMode === "laugh") {
+    playLaughSound();
+  } else {
+    // Chế độ mặc định "both": xen kẽ tiếng cười vui và tiếng vỗ tay rộn ràng
+    if (correctStreak % 2 === 1) {
+      playApplauseSound();
+    } else {
+      playLaughSound();
+    }
+  }
+}
+
+// ============================================================================
+// 1. ĐIỀU KHIỂN 6 TRẠNG THÁI BIỂU CẢM NỀN
+// ============================================================================
+function setMood(mood, labelText) {
+  elWorkspace.classList.remove(
+    "mood-neutral",
+    "mood-unmastered",
+    "mood-happy",
+    "mood-minor",
+    "mood-medium",
+    "mood-angry"
+  );
+  void elWorkspace.offsetWidth;
+
+  const defaults = {
+    neutral: "😐 Đang học",
+    unmastered: "〰️ Thẻ chưa thuộc — Ôn kỹ nhé",
+    happy: "😄 Chính xác / Đã thuộc!",
+    minor: "😋 Sai ít thôi — Suýt đúng rồi!",
+    medium: "😮 Sai hơi nhiều rồi nhé!",
+    angry: "😠 Sai nhiều rồi — Giận đó nha!"
+  };
+
+  elWorkspace.classList.add(`mood-${mood}`);
+  elMoodPill.textContent = labelText || defaults[mood] || defaults.neutral;
+}
+
+function updateCycleBadge() {
+  elCycleBadge.textContent = `🎯 Đố vui sau: ${studiedCountInCycle} / ${QUIZ_INTERVAL} từ`;
+}
+
+function editDistance(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+  return dp[m][n];
+}
+
+// ============================================================================
+// 2. PARSER CSV CHUẨN RFC-4180 + XỬ LÝ Ô GỘP (MERGED CELLS)
+// ============================================================================
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const nextChar = text[i + 1];
+
+    if (inQuotes) {
+      if (char === '"' && nextChar === '"') {
+        cell += '"';
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        cell += char;
+      }
+    } else {
+      if (char === '"') {
+        inQuotes = true;
+      } else if (char === ",") {
+        row.push(cell.trim());
+        cell = "";
+      } else if (char === "\r" && nextChar === "\n") {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = "";
+        i++;
+      } else if (char === "\n" || char === "\r") {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else {
+        cell += char;
+      }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell.trim());
+    rows.push(row);
+  }
+  return rows;
+}
+
+function cleanLabel(str) {
+  return (str || "").replace(/\s+/g, " ").trim();
+}
+
+function isKapitelHeader(str) {
+  return /^kapitel\b/i.test(cleanLabel(str));
+}
+
+function transformSheetRows(rows) {
+  const cards = [];
+  let currentKapitel = "KAPITEL 01";
+  let currentTopic = "CHUNG";
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || r.length < 5) continue;
+
+    const colA = cleanLabel(r[0]);
+    const colB = cleanLabel(r[1]);
+    const colC = cleanLabel(r[2]);
+
+    if (colA) {
+      currentKapitel = colA.toUpperCase().startsWith("KAPITEL") ? colA.toUpperCase() : colA;
+      if (!colB) currentTopic = "CHUNG";
+    } else if (isKapitelHeader(colB)) {
+      currentKapitel = colB.toUpperCase();
+      currentTopic = "CHUNG";
+    } else if (isKapitelHeader(colC)) {
+      currentKapitel = colC.toUpperCase();
+      currentTopic = "CHUNG";
+    }
+
+    if (colB && !isKapitelHeader(colB) && colB.toUpperCase() !== "STT") {
+      currentTopic = colB;
+    }
+
+    const article = cleanLabel(r[3]);
+    const word = cleanLabel(r[4]);
+    const plural = cleanLabel(r[5]);
+    const ipaRaw = cleanLabel(r[7]);
+    const wortart = cleanLabel(r[8]);
+    const example = cleanLabel(r[9]);
+    const meaningAI = cleanLabel(r[10]);
+    const meaning = cleanLabel(r[11]);
+    const customImage = cleanLabel(r[17]);
+
+    if (!word || word === "Neue" || word === "Từ mới") continue;
+
+    const ipa = ipaRaw.toLowerCase().includes("lỗi") ? "" : ipaRaw;
+    const id = `${currentKapitel}__${article}__${word}`;
+
+    cards.push({
+      id,
+      kapitel: currentKapitel,
+      topic: currentTopic,
+      article,
+      word,
+      plural,
+      ipa,
+      wortart,
+      example,
+      meaning: meaning || meaningAI || "(Chưa có nghĩa)",
+      meaningAI: meaning && meaningAI && meaning !== meaningAI ? meaningAI : "",
+      customImage
+    });
+  }
+
+  return cards;
+}
+
+// ============================================================================
+// 3. CHUYỂN ĐỔI CHẾ ĐỘ LẬT THẺ / GÕ KIỂM TRA / TRẮC NGHIỆM
+// ============================================================================
+function switchView(view) {
+  currentView = view;
+  if (view === "flashcard" || view === "typing") {
+    previousStudyView = view;
+  }
+
+  elTabFlashcard.classList.toggle("active", view === "flashcard");
+  elTabTyping.classList.toggle("active", view === "typing");
+  elTabQuiz.classList.toggle("active", view === "quiz");
+
+  elFlashcardStage.classList.toggle("hidden", view !== "flashcard");
+  elTypingStage.classList.toggle("hidden", view !== "typing");
+  elQuizStage.classList.toggle("hidden", view !== "quiz");
+  elMainActions.classList.toggle("hidden", view === "quiz");
+
+  if (view === "quiz") {
+    startQuizCard(true);
+  } else {
+    activeQuiz = null;
+    renderCard();
+  }
+}
+
+elTabFlashcard.addEventListener("click", () => switchView("flashcard"));
+elTabTyping.addEventListener("click", () => switchView("typing"));
+elTabQuiz.addEventListener("click", () => switchView("quiz"));
+
+// ============================================================================
+// 4. THẺ CHỌN ĐÁP ÁN SAU MỖI 5 TỪ (VIỆT -> ĐỨC HOẶC ĐỨC -> VIỆT)
+// ============================================================================
+function getFullGerman(card) {
+  return card.article ? `${card.article} ${card.word}` : card.word;
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function buildQuizQuestion(isStandalone = false) {
+  const pool = filteredCards.length ? filteredCards : allCards;
+  if (!pool.length) return null;
+
+  const candidates = (!isStandalone && recentBatchCards.length) ? recentBatchCards : pool;
+  const targetCard = candidates[Math.floor(Math.random() * candidates.length)];
+  const direction = Math.random() < 0.5 ? "VI_TO_DE" : "DE_TO_VI";
+
+  const sameTypePool = pool.filter(c => c.id !== targetCard.id && c.wortart === targetCard.wortart);
+  const fallbackPool = allCards.filter(c => c.id !== targetCard.id);
+  const distractorSource = shuffleArray(sameTypePool.length >= 3 ? sameTypePool : fallbackPool);
+
+  const usedLabels = new Set();
+  const getLabel = (c) => (direction === "VI_TO_DE" ? getFullGerman(c) : c.meaning);
+
+  const correctLabel = getLabel(targetCard);
+  usedLabels.add(correctLabel.toLowerCase());
+
+  const options = [{ card: targetCard, label: correctLabel, isCorrect: true }];
+
+  for (const cand of distractorSource) {
+    if (options.length >= 4) break;
+    const lbl = getLabel(cand);
+    if (!lbl || usedLabels.has(lbl.toLowerCase())) continue;
+    usedLabels.add(lbl.toLowerCase());
+    options.push({ card: cand, label: lbl, isCorrect: false });
+  }
+
+  return {
+    targetCard,
+    direction,
+    options: shuffleArray(options),
+    answered: false,
+    isStandalone
+  };
+}
+
+function startQuizCard(isStandalone = false) {
+  const q = buildQuizQuestion(isStandalone);
+  if (!q) return;
+
+  activeQuiz = q;
+  setMood("neutral", "🎯 Thử thách chọn đáp án!");
+
+  elFlashcardStage.classList.add("hidden");
+  elTypingStage.classList.add("hidden");
+  elQuizStage.classList.remove("hidden");
+  elMainActions.classList.add("hidden");
+
+  document.getElementById("quiz-badge").textContent = isStandalone
+    ? "🎯 LUYỆN TRẮC NGHIỆM"
+    : "🎯 KIỂM TRA NHANH SAU 5 TỪ";
+
+  document.getElementById("quiz-pos").textContent = q.targetCard.wortart || "Từ vựng";
+
+  const elDirectionBadge = document.getElementById("quiz-direction-badge");
+  const elInstruction = document.getElementById("quiz-instruction");
+  const elQuestionText = document.getElementById("quiz-question-text");
+  const elSubHint = document.getElementById("quiz-sub-hint");
+  const elBtnSpeak = document.getElementById("btn-quiz-speak");
+
+  if (q.direction === "VI_TO_DE") {
+    elDirectionBadge.textContent = "🇻🇳 Nghĩa Việt → 🇩🇪 Tiếng Đức";
+    elInstruction.textContent = "Chọn từ tiếng Đức đúng với nghĩa tiếng Việt dưới đây:";
+    elQuestionText.textContent = q.targetCard.meaning;
+    elQuestionText.className = "quiz-question-text";
+    elSubHint.textContent = q.targetCard.meaningAI ? `Gợi ý: ${q.targetCard.meaningAI}` : "";
+    elBtnSpeak.classList.add("hidden");
+  } else {
+    elDirectionBadge.textContent = "🇩🇪 Tiếng Đức → 🇻🇳 Nghĩa Việt";
+    elInstruction.textContent = "Từ tiếng Đức dưới đây có nghĩa là gì?";
+    elQuestionText.textContent = getFullGerman(q.targetCard);
+    elQuestionText.className = `quiz-question-text ${getWordColorClass(q.targetCard)}`;
+    elSubHint.textContent = q.targetCard.ipa ? `[ ${q.targetCard.ipa} ]` : "";
+    elBtnSpeak.classList.remove("hidden");
+
+    const speakPhrase = q.targetCard.article
+      ? `${q.targetCard.article.split("/")[0]} ${q.targetCard.word}`
+      : q.targetCard.word;
+    speakGerman(speakPhrase, 1.0);
+  }
+
+  const letters = ["A", "B", "C", "D"];
+  const elOptions = document.getElementById("quiz-options");
+  elOptions.innerHTML = "";
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quiz-opt-btn";
+    btn.dataset.index = idx;
+    btn.innerHTML = `<span class="opt-key">${letters[idx]}</span><span>${opt.label}</span>`;
+    btn.addEventListener("click", () => handleQuizAnswer(idx));
+    elOptions.appendChild(btn);
+  });
+
+  document.getElementById("quiz-result").classList.add("hidden");
+  document.getElementById("btn-quiz-continue").classList.add("hidden");
+  document.getElementById("btn-quiz-skip").textContent = isStandalone ? "Đổi câu khác ↻" : "Bỏ qua thẻ này";
+}
+
+function handleQuizAnswer(selectedIndex) {
+  if (!activeQuiz || activeQuiz.answered) return;
+  activeQuiz.answered = true;
+
+  const chosen = activeQuiz.options[selectedIndex];
+  const isRight = chosen.isCorrect;
+  const target = activeQuiz.targetCard;
+
+  const buttons = document.querySelectorAll(".quiz-opt-btn");
+  buttons.forEach((btn, idx) => {
+    btn.disabled = true;
+    const opt = activeQuiz.options[idx];
+    if (opt.isCorrect) {
+      btn.classList.add("opt-correct");
+    } else if (idx === selectedIndex) {
+      btn.classList.add("opt-wrong");
+    }
+  });
+
+  const elResult = document.getElementById("quiz-result");
+  const elResultTitle = document.getElementById("quiz-result-title");
+  const elResultDetail = document.getElementById("quiz-result-detail");
+  const elResultExample = document.getElementById("quiz-result-example");
+
+  elResult.classList.remove("hidden", "qr-correct", "qr-wrong");
+
+  if (isRight) {
+    wrongStreak = 0;
+    elResult.classList.add("qr-correct");
+    elResultTitle.textContent = "🎉 Chính xác! Bạn nhớ từ rất tốt.";
+    progressMap[target.id] = "known";
+    setMood("happy", "😄 Đúng rồi! Mặt cười xanh lá");
+    playCorrectSound();
+  } else {
+    wrongStreak++;
+    elResult.classList.add("qr-wrong");
+    elResultTitle.textContent = "❌ Chưa đúng rồi! Từ này đã được lưu vào mục Cần ôn lại.";
+    progressMap[target.id] = "again";
+
+    if (wrongStreak === 1) {
+      setMood("minor", "😋 Sai 1 câu — Cẩn thận chút nhé!");
+      playHeadShakeSound(false);
+    } else if (wrongStreak === 2) {
+      setMood("medium", "😮 Sai 2 câu liên tiếp rồi đó!");
+      playHeadShakeSound(false);
+    } else {
+      setMood("angry", "😠 Sai nhiều rồi — Giận đó nha!");
+      playHeadShakeSound(true);
+    }
+  }
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+
+  elResultDetail.textContent = `${getFullGerman(target)} = ${target.meaning}`;
+  elResultExample.textContent = target.example ? `Ví dụ: ${target.example}` : "";
+
+  const speakPhrase = target.article ? `${target.article.split("/")[0]} ${target.word}` : target.word;
+  setTimeout(() => speakGerman(speakPhrase, 1.0), 650);
+
+  const btnContinue = document.getElementById("btn-quiz-continue");
+  btnContinue.textContent = activeQuiz.isStandalone ? "Câu tiếp theo →" : "Tiếp tục học →";
+  btnContinue.classList.remove("hidden");
+}
+
+function finishQuizAndResume() {
+  const wasStandalone = activeQuiz?.isStandalone;
+  activeQuiz = null;
+  studiedCountInCycle = 0;
+  recentBatchCards = [];
+  updateCycleBadge();
+
+  if (wasStandalone || currentView === "quiz") {
+    startQuizCard(true);
+    return;
+  }
+
+  elQuizStage.classList.add("hidden");
+  elMainActions.classList.remove("hidden");
+  elFlashcardStage.classList.toggle("hidden", previousStudyView !== "flashcard");
+  elTypingStage.classList.toggle("hidden", previousStudyView !== "typing");
+
+  if (filteredCards.length) {
+    currentIndex = (currentIndex + 1) % filteredCards.length;
+  }
+  renderCard();
+}
+
+document.getElementById("btn-quiz-speak").addEventListener("click", () => {
+  if (!activeQuiz) return;
+  const target = activeQuiz.targetCard;
+  const speakPhrase = target.article ? `${target.article.split("/")[0]} ${target.word}` : target.word;
+  speakGerman(speakPhrase, 1.0);
+});
+
+document.getElementById("btn-quiz-continue").addEventListener("click", finishQuizAndResume);
+document.getElementById("btn-quiz-skip").addEventListener("click", finishQuizAndResume);
+
+// ============================================================================
+// 5. BỘ LỌC THEO KAPITEL / CHỦ ĐỀ / TỪ LOẠI
+// ============================================================================
+function populateFilters() {
+  const kapitels = [...new Set(allCards.map(c => c.kapitel))];
+  elKapitel.innerHTML = `<option value="ALL">Tất cả Kapitel (${kapitels.length})</option>`;
+  kapitels.forEach(k => {
+    const opt = document.createElement("option");
+    opt.value = k;
+    opt.textContent = k;
+    elKapitel.appendChild(opt);
+  });
+
+  updateTopicOptions();
+}
+
+function updateTopicOptions() {
+  const mode = elMode.value;
+  const selectedKapitel = elKapitel.value;
+
+  const source = (mode === "kapitel" && selectedKapitel !== "ALL")
+    ? allCards.filter(c => c.kapitel === selectedKapitel)
+    : allCards;
+
+  const topics = [...new Set(source.map(c => c.topic))];
+  const prevTopic = elTopic.value;
+
+  elTopic.innerHTML = `<option value="ALL">Tất cả chủ đề (${topics.length})</option>`;
+  topics.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    elTopic.appendChild(opt);
+  });
+
+  if (topics.includes(prevTopic)) {
+    elTopic.value = prevTopic;
+  }
+}
+
+function applyFilters() {
+  const mode = elMode.value;
+  const kapitel = elKapitel.value;
+  const topic = elTopic.value;
+  const pos = elPos.value;
+  const keyword = elSearch.value.trim().toLowerCase();
+
+  elKapitelGroup.style.display = mode === "topic" ? "none" : "flex";
+
+  filteredCards = allCards.filter(card => {
+    if (mode === "review" && progressMap[card.id] !== "again") return false;
+    if (mode !== "topic" && kapitel !== "ALL" && card.kapitel !== kapitel) return false;
+    if (topic !== "ALL" && card.topic !== topic) return false;
+
+    if (pos !== "ALL") {
+      if (pos === "OTHER") {
+        if (["Nomen", "Verb", "Adj", "Adv"].includes(card.wortart)) return false;
+      } else if (card.wortart !== pos) {
+        return false;
+      }
+    }
+
+    if (keyword) {
+      const hay = `${card.article} ${card.word} ${card.meaning} ${card.meaningAI}`.toLowerCase();
+      if (!hay.includes(keyword)) return false;
+    }
+
+    return true;
+  });
+
+  currentIndex = 0;
+  studiedCountInCycle = 0;
+  recentBatchCards = [];
+  updateCycleBadge();
+
+  if (currentView === "quiz") {
+    startQuizCard(true);
+  } else {
+    activeQuiz = null;
+    elQuizStage.classList.add("hidden");
+    elMainActions.classList.remove("hidden");
+    elFlashcardStage.classList.toggle("hidden", currentView !== "flashcard");
+    elTypingStage.classList.toggle("hidden", currentView !== "typing");
+    renderCard();
+  }
+}
+
+// ============================================================================
+// 6. HIỂN THỊ THẺ, PHÂN MÀU GIỚI/ĐỘNG TỪ & ẢNH MINH HỌA
+// ============================================================================
+function getCardThemeClass(card) {
+  const art = card.article.toLowerCase();
+  if (art === "der") return "theme-der";
+  if (art === "die") return "theme-die";
+  if (art === "das") return "theme-das";
+  if (art.includes("/")) return "theme-dual";
+  if (card.wortart === "Verb") return "theme-verb";
+  return "theme-other";
+}
+
+function getWordColorClass(card) {
+  const art = card.article.toLowerCase();
+  if (art === "der") return "color-der";
+  if (art === "die") return "color-die";
+  if (art === "das") return "color-das";
+  if (art.includes("/")) return "color-dual";
+  if (card.wortart === "Verb") return "color-verb";
+  return "color-other";
+}
+
+function highlightWordInExample(example, word) {
+  if (!example) return "Chưa có câu ví dụ.";
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`(${escaped})`, "gi");
+  return example.replace(regex, "<mark>$1</mark>");
+}
+
+async function fetchWikiImage(card) {
+  if (card.customImage) return card.customImage;
+  if (imageCache.has(card.id)) return imageCache.get(card.id);
+
+  const skipPos = ["Pronomen", "Adv", "Thán từ"];
+  if (skipPos.includes(card.wortart) || card.word.length < 3) {
+    imageCache.set(card.id, null);
+    return null;
+  }
+
+  try {
+    const query = card.word.replace(/^(sich)\s+/i, "").trim();
+    const url = `https://de.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(query)}&prop=pageimages&format=json&pithumbsize=400&origin=*&redirects=1`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data?.query?.pages || {};
+    const firstPage = Object.values(pages)[0];
+    const thumb = firstPage?.thumbnail?.source || null;
+    imageCache.set(card.id, thumb);
+    return thumb;
+  } catch {
+    imageCache.set(card.id, null);
+    return null;
+  }
+}
+
+async function renderCard(preserveMood = false) {
+  elCard.classList.remove("is-flipped");
+
+  const total = filteredCards.length;
+  const knownCount = filteredCards.filter(c => progressMap[c.id] === "known").length;
+  document.getElementById("card-counter").textContent = total ? `Thẻ ${currentIndex + 1} / ${total}` : "0 / 0";
+  document.getElementById("mastered-counter").textContent = `Đã thuộc: ${knownCount} / ${total}`;
+  document.getElementById("progress-fill").style.width = total ? `${((currentIndex + 1) / total) * 100}%` : "0%";
+
+  elCard.className = "flashcard";
+
+  if (!total) {
+    if (!preserveMood) setMood("neutral");
+    document.getElementById("front-article").textContent = "";
+    document.getElementById("front-word").textContent = "Không có thẻ phù hợp";
+    document.getElementById("front-plural").textContent = "Hãy thử đổi bộ lọc Kapitel hoặc Chủ đề";
+    document.getElementById("front-ipa").textContent = "";
+    document.getElementById("type-meaning").textContent = "Không có thẻ phù hợp";
+    return;
+  }
+
+  const card = filteredCards[currentIndex];
+  elCard.classList.add(getCardThemeClass(card));
+
+  if (!preserveMood) {
+    const savedStatus = progressMap[card.id];
+    if (savedStatus === "known") {
+      setMood("happy", "😄 Từ này bạn đã thuộc");
+    } else if (savedStatus === "again") {
+      setMood("unmastered", "〰️ Thẻ chưa thuộc — Cần ôn lại");
+    } else {
+      setMood("neutral", "😐 Đang học từ mới");
+    }
+  }
+
+  // --- Cập nhật Mặt Lật Thẻ ---
+  document.getElementById("front-kapitel").textContent = card.kapitel;
+  document.getElementById("front-topic").textContent = card.topic;
+  document.getElementById("front-pos").textContent = card.wortart || "Từ vựng";
+  document.getElementById("front-article").textContent = card.article;
+  document.getElementById("front-word").textContent = card.word;
+  document.getElementById("front-plural").textContent = card.plural ? `Số nhiều: ${card.plural}` : "";
+  document.getElementById("front-ipa").textContent = card.ipa ? `[ ${card.ipa} ]` : "";
+
+  document.getElementById("back-word-mini").textContent = `${card.article ? card.article + " " : ""}${card.word}`;
+  document.getElementById("back-pos").textContent = card.wortart || "Từ vựng";
+  document.getElementById("back-meaning").textContent = card.meaning;
+  document.getElementById("back-meaning-ai").textContent = card.meaningAI ? `Gợi ý AI: ${card.meaningAI}` : "";
+  document.getElementById("back-example").innerHTML = highlightWordInExample(card.example, card.word);
+
+  // --- Cập nhật Mặt Gõ Kiểm Tra ---
+  typingChecked = false;
+  hintStep = 0;
+  document.getElementById("type-kapitel").textContent = card.kapitel;
+  document.getElementById("type-topic").textContent = card.topic;
+  document.getElementById("type-pos").textContent = card.wortart || "Từ vựng";
+  document.getElementById("type-meaning").textContent = card.meaning;
+  document.getElementById("type-meaning-ai").textContent = card.meaningAI ? `Gợi ý thêm: ${card.meaningAI}` : "";
+  document.getElementById("type-plural-hint").textContent =
+    card.wortart === "Nomen" && card.plural ? `Dạng số nhiều: ${card.plural}` : "";
+
+  elTypingInput.value = "";
+  elTypingInput.className = "";
+  elTypingInput.placeholder = card.article
+    ? "Gõ mạo từ + danh từ (VD: der Name)..."
+    : "Gõ từ hoặc cụm từ tiếng Đức...";
+  elTypingFeedback.classList.add("hidden");
+
+  if (currentView === "typing") {
+    setTimeout(() => elTypingInput.focus(), 50);
+  }
+
+  const imgBox = document.getElementById("image-box");
+  const imgEl = document.getElementById("card-image");
+  imgBox.classList.add("hidden");
+
+  const imgUrl = await fetchWikiImage(card);
+  if (imgUrl && filteredCards[currentIndex]?.id === card.id) {
+    imgEl.src = imgUrl;
+    imgBox.classList.remove("hidden");
+  }
+}
+
+// ============================================================================
+// 7. LOGIC CHẤM ĐIỂM MẶT GÕ KIỂM TRA + ÂM THANH VỖ TAY / CƯỜI / LẮC ĐẦU
+// ============================================================================
+function normalizeSpaces(str) {
+  return str.trim().replace(/\s+/g, " ");
+}
+
+function getAcceptedAnswers(card) {
+  const word = normalizeSpaces(card.word);
+  if (!card.article) return [word];
+
+  const articles = card.article.split("/").map(a => a.trim()).filter(Boolean);
+  const list = articles.map(a => `${a} ${word}`);
+  list.push(`${card.article} ${word}`);
+  return [...new Set(list)];
+}
+
+function showTypingFeedback(level, titleText, userTyped, card, autoMark) {
+  typingChecked = true;
+
+  elTypingInput.classList.remove("input-correct", "input-warn", "input-medium", "input-wrong");
+  elTypingFeedback.classList.remove("hidden", "fb-correct", "fb-warn", "fb-medium", "fb-wrong");
+
+  if (level === "happy") {
+    elTypingInput.classList.add("input-correct");
+    elTypingFeedback.classList.add("fb-correct");
+    setMood("happy", "😄 Đúng hoàn toàn! Mặt cười xanh lá");
+    playCorrectSound();
+  } else if (level === "minor") {
+    elTypingInput.classList.add("input-warn");
+    elTypingFeedback.classList.add("fb-warn");
+    setMood("minor", "😋 Sai ít thôi — Suýt đúng rồi!");
+    playHeadShakeSound(false);
+  } else if (level === "medium") {
+    elTypingInput.classList.add("input-medium");
+    elTypingFeedback.classList.add("fb-medium");
+    setMood("medium", "😮 Sai nhiều hơn một chút rồi!");
+    playHeadShakeSound(false);
+  } else {
+    elTypingInput.classList.add("input-wrong");
+    elTypingFeedback.classList.add("fb-wrong");
+    setMood("angry", "😠 Sai nhiều rồi — Giận đó nha!");
+    playHeadShakeSound(true);
+  }
+
+  document.getElementById("feedback-status").textContent = titleText;
+
+  const fullCorrect = card.article ? `${card.article} ${card.word}` : card.word;
+  const elCorrectWord = document.getElementById("feedback-correct-word");
+  elCorrectWord.textContent = fullCorrect;
+  elCorrectWord.className = `feedback-correct-word ${getWordColorClass(card)}`;
+
+  document.getElementById("feedback-ipa").textContent = card.ipa ? `[ ${card.ipa} ]` : "";
+  document.getElementById("feedback-user-typed").textContent = userTyped
+    ? `Bạn đã gõ: "${userTyped}"`
+    : "Bạn chưa nhập đáp án.";
+  document.getElementById("feedback-example").textContent = card.example
+    ? `Ví dụ: ${card.example}`
+    : "";
+
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  setTimeout(() => speakGerman(speakPhrase, 1.0), 650);
+
+  if (autoMark) {
+    progressMap[card.id] = autoMark;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+    const total = filteredCards.length;
+    const knownCount = filteredCards.filter(c => progressMap[c.id] === "known").length;
+    document.getElementById("mastered-counter").textContent = `Đã thuộc: ${knownCount} / ${total}`;
+  }
+}
+
+function checkTypingAnswer() {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+
+  const userRaw = normalizeSpaces(elTypingInput.value);
+  const accepted = getAcceptedAnswers(card);
+  const wordOnly = normalizeSpaces(card.word);
+
+  if (accepted.includes(userRaw)) {
+    wrongStreak = 0;
+    showTypingFeedback("happy", "✅ Chính xác hoàn toàn! Đã lưu vào mục Đã thuộc.", userRaw, card, "known");
+    return;
+  }
+
+  wrongStreak++;
+
+  if (!userRaw) {
+    showTypingFeedback("angry", "❌ Bạn chưa gõ từ nào — Thẻ đã lưu vào Cần ôn lại.", userRaw, card, "again");
+    return;
+  }
+
+  if (accepted.some(ans => ans.toLowerCase() === userRaw.toLowerCase())) {
+    const msg = card.wortart === "Nomen"
+      ? "😋 Sai ít: Đúng từ rồi, chỉ quên viết hoa chữ cái đầu danh từ tiếng Đức!"
+      : "😋 Sai ít: Đúng từ rồi, chỉ lệch chữ hoa/thường.";
+    const escalated = wrongStreak >= 3 ? "angry" : wrongStreak === 2 ? "medium" : "minor";
+    showTypingFeedback(escalated, msg, userRaw, card, "again");
+    return;
+  }
+
+  const userWithoutArt = userRaw.replace(/^(der|die|das|der\/die)\s+/i, "");
+  if (card.article && userWithoutArt.toLowerCase() === wordOnly.toLowerCase()) {
+    const msg = `😋 Sai ít: Đúng từ "${card.word}" rồi, chỉ thiếu hoặc nhầm mạo từ (${card.article})!`;
+    const escalated = wrongStreak >= 3 ? "angry" : wrongStreak === 2 ? "medium" : "minor";
+    showTypingFeedback(escalated, msg, userRaw, card, "again");
+    return;
+  }
+
+  const bestDist = Math.min(
+    ...accepted.map(ans => editDistance(userRaw.toLowerCase(), ans.toLowerCase())),
+    editDistance(userWithoutArt.toLowerCase(), wordOnly.toLowerCase())
+  );
+  const maxLen = Math.max(userRaw.length, getFullGerman(card).length);
+  const similarity = 1 - bestDist / Math.max(maxLen, 1);
+
+  if (bestDist <= 2 || similarity >= 0.72) {
+    const escalated = wrongStreak >= 3 ? "angry" : wrongStreak === 2 ? "medium" : "minor";
+    showTypingFeedback(
+      escalated,
+      `😋 Sai ít: Chỉ nhầm ${bestDist} ký tự so với đáp án chuẩn.`,
+      userRaw,
+      card,
+      "again"
+    );
+  } else if (bestDist <= 4 || similarity >= 0.42) {
+    const escalated = wrongStreak >= 3 ? "angry" : "medium";
+    showTypingFeedback(
+      escalated,
+      "😮 Sai nhiều hơn một chút: Từ này còn lệch khá nhiều ký tự.",
+      userRaw,
+      card,
+      "again"
+    );
+  } else {
+    showTypingFeedback(
+      "angry",
+      "😠 Sai nhiều rồi! Hãy xem kỹ đáp án chuẩn bên dưới và ôn lại nhé.",
+      userRaw,
+      card,
+      "again"
+    );
+  }
+}
+
+document.getElementById("btn-check-answer").addEventListener("click", () => {
+  if (!typingChecked) {
+    checkTypingAnswer();
+  } else {
+    advanceToNextCard();
+  }
+});
+
+elTypingInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!typingChecked) {
+      checkTypingAnswer();
+    } else {
+      advanceToNextCard();
+    }
+  }
+});
+
+document.querySelectorAll(".umlaut-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const ch = btn.dataset.char;
+    const start = elTypingInput.selectionStart ?? elTypingInput.value.length;
+    const end = elTypingInput.selectionEnd ?? elTypingInput.value.length;
+    const val = elTypingInput.value;
+    elTypingInput.value = val.slice(0, start) + ch + val.slice(end);
+    elTypingInput.focus();
+    elTypingInput.setSelectionRange(start + ch.length, start + ch.length);
+  });
+});
+
+document.getElementById("btn-type-listen").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(speakPhrase, 0.9);
+  elTypingInput.focus();
+});
+
+document.getElementById("btn-type-hint").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const fullTarget = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  hintStep = Math.min(hintStep + 2, fullTarget.length);
+  elTypingInput.value = fullTarget.slice(0, hintStep);
+  elTypingInput.focus();
+});
+
+document.getElementById("btn-type-reveal").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  wrongStreak += 2;
+  showTypingFeedback("angry", "😠 Đã hiện đáp án (Đánh dấu Cần ôn lại)", normalizeSpaces(elTypingInput.value), card, "again");
+});
+
+document.getElementById("btn-feedback-speak").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(speakPhrase, 1.0);
+});
+
+// ============================================================================
+// 8. PHÁT ÂM TIẾNG ĐỨC (WEB SPEECH API)
+// ============================================================================
+function speakGerman(text, rate = 1.0) {
+  if (!("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "de-DE";
+  utterance.rate = rate;
+
+  const voices = window.speechSynthesis.getVoices();
+  const deVoice = voices.find(v => v.lang.startsWith("de"));
+  if (deVoice) utterance.voice = deVoice;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+// ============================================================================
+// 9. ĐIỀU HƯỚNG TIẾN TỚI & KÍCH HOẠT THẺ CHỌN ĐÁP ÁN SAU MỖI 5 TỪ
+// ============================================================================
+function advanceToNextCard() {
+  if (!filteredCards.length) return;
+
+  const completedCard = filteredCards[currentIndex];
+  if (completedCard) {
+    studiedCountInCycle++;
+    if (!recentBatchCards.some(c => c.id === completedCard.id)) {
+      recentBatchCards.push(completedCard);
+    }
+    updateCycleBadge();
+  }
+
+  if (studiedCountInCycle >= QUIZ_INTERVAL && allCards.length >= 2) {
+    startQuizCard(false);
+    return;
+  }
+
+  currentIndex = (currentIndex + 1) % filteredCards.length;
+  renderCard();
+}
+
+elCard.addEventListener("click", () => elCard.classList.toggle("is-flipped"));
+
+document.getElementById("btn-speak-normal").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const fullPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(fullPhrase, 1.0);
+});
+
+document.getElementById("btn-speak-slow").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  const fullPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
+  speakGerman(fullPhrase, 0.7);
+});
+
+document.getElementById("btn-speak-example").addEventListener("click", () => {
+  const card = filteredCards[currentIndex];
+  if (card?.example) speakGerman(card.example, 0.95);
+});
+
+document.getElementById("btn-prev").addEventListener("click", () => {
+  if (!filteredCards.length) return;
+  currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+  renderCard();
+});
+
+document.getElementById("btn-next").addEventListener("click", advanceToNextCard);
+
+document.getElementById("btn-shuffle").addEventListener("click", () => {
+  for (let i = filteredCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+  }
+  currentIndex = 0;
+  renderCard();
+});
+
+function markCard(status) {
+  const card = filteredCards[currentIndex];
+  if (!card) return;
+  progressMap[card.id] = status;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+
+  if (status === "known") {
+    wrongStreak = 0;
+    setMood("happy", "😄 Đã thuộc! Mặt cười xanh lá");
+    playCorrectSound();
+  } else {
+    wrongStreak++;
+    if (wrongStreak === 1) {
+      setMood("minor", "😋 Chưa thuộc — Ôn lại nhé!");
+      playHeadShakeSound(false);
+    } else if (wrongStreak === 2) {
+      setMood("medium", "😮 Lại chưa thuộc rồi!");
+      playHeadShakeSound(false);
+    } else {
+      setMood("angry", "😠 Chưa thuộc nhiều quá — Tập trung nào!");
+      playHeadShakeSound(true);
+    }
+  }
+
+  setTimeout(() => {
+    advanceToNextCard();
+  }, 750);
+}
+
+document.getElementById("btn-known").addEventListener("click", () => markCard("known"));
+document.getElementById("btn-again").addEventListener("click", () => markCard("again"));
+
+elMode.addEventListener("change", () => {
+  updateTopicOptions();
+  applyFilters();
+});
+elKapitel.addEventListener("change", () => {
+  updateTopicOptions();
+  applyFilters();
+});
+elTopic.addEventListener("change", applyFilters);
+elPos.addEventListener("change", applyFilters);
+elSearch.addEventListener("input", applyFilters);
+
+document.addEventListener("keydown", (e) => {
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === "INPUT" || activeTag === "SELECT") return;
+
+  if (activeQuiz) {
+    const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+    const idx = keyMap[e.key.toLowerCase()];
+    if (idx !== undefined && !activeQuiz.answered) {
+      e.preventDefault();
+      handleQuizAnswer(idx);
+      return;
+    }
+    if ((e.key === "Enter" || e.code === "ArrowRight") && activeQuiz.answered) {
+      e.preventDefault();
+      finishQuizAndResume();
+      return;
+    }
+    return;
+  }
+
+  if (e.code === "Space" && currentView === "flashcard") {
+    e.preventDefault();
+    elCard.classList.toggle("is-flipped");
+  } else if (e.code === "ArrowRight") {
+    advanceToNextCard();
+  } else if (e.code === "ArrowLeft") {
+    document.getElementById("btn-prev").click();
+  } else if (e.key.toLowerCase() === "a") {
+    document.getElementById("btn-speak-normal").click();
+  }
+});
+
+document.getElementById("csv-file-input").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    allCards = transformSheetRows(parseCSV(ev.target.result));
+    const kCount = new Set(allCards.map(c => c.kapitel)).size;
+    const tCount = new Set(allCards.map(c => c.topic)).size;
+    document.getElementById("stats-summary").textContent =
+      `Đã nạp ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ file CSV`;
+    populateFilters();
+    applyFilters();
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+// ============================================================================
+// 10. KHỞI CHẠY & TẢI DỮ LIỆU TỪ GOOGLE SHEETS
+// ============================================================================
+async function fetchSheetCSV() {
+  for (const url of CSV_URLS) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (text && !text.trim().startsWith("<!DOCTYPE html")) {
+        return text;
+      }
+    } catch {
+      // Thử URL dự phòng tiếp theo
+    }
+  }
+  throw new Error("Không thể tải dữ liệu từ Google Sheets");
+}
+
+async function init() {
+  updateSoundButtonUI();
+  try {
+    const csvText = await fetchSheetCSV();
+    allCards = transformSheetRows(parseCSV(csvText));
+    const kCount = new Set(allCards.map(c => c.kapitel)).size;
+    const tCount = new Set(allCards.map(c => c.topic)).size;
+    document.getElementById("stats-summary").textContent =
+      `Đồng bộ thành công ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ Google Sheets`;
+    populateFilters();
+    applyFilters();
+  } catch (err) {
+    document.getElementById("stats-summary").textContent =
+      "Lỗi tải tự động — Hãy kiểm tra quyền chia sẻ công khai của Sheet hoặc nạp CSV bên dưới.";
+    console.error(err);
+  }
+}
+
+init();
+
+  </script>
 </body>
 </html>
