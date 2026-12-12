@@ -4,7 +4,12 @@
 const SHEET_ID = "1HfkTVyow-pBYq5V4AzXurkSMwSjN9cwbz62hKZy3JZg";
 const SHEET_GID = "1542166450";
 
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
+// Dùng export CSV gốc của Google Sheets (giữ nguyên toàn bộ 1.600+ dòng & ô gộp)
+// và dự phòng sang gviz endpoint nếu cần
+const CSV_URLS = [
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`,
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${SHEET_GID}`
+];
 const STORAGE_KEY = "deutsch_flashcards_progress_v1";
 
 // Trạng thái ứng dụng
@@ -84,6 +89,14 @@ function parseCSV(text) {
   return rows;
 }
 
+function cleanLabel(str) {
+  return (str || "").replace(/\s+/g, " ").trim();
+}
+
+function isKapitelHeader(str) {
+  return /^kapitel\b/i.test(cleanLabel(str));
+}
+
 function transformSheetRows(rows) {
   const cards = [];
   let currentKapitel = "KAPITEL 01";
@@ -93,26 +106,39 @@ function transformSheetRows(rows) {
     const r = rows[i];
     if (!r || r.length < 5) continue;
 
-    if (r[0]) {
-      currentKapitel = r[0].replace(/\s+/g, " ").trim();
-      if (!r[1]) currentTopic = "CHUNG";
+    const colA = cleanLabel(r[0]);
+    const colB = cleanLabel(r[1]);
+    const colC = cleanLabel(r[2]);
+
+    // 1. Nhận diện Kapitel ở cột A, hoặc nếu người dùng đặt tiêu đề KAPITEL ở cột B / cột C
+    if (colA) {
+      currentKapitel = colA.toUpperCase().startsWith("KAPITEL") ? colA.toUpperCase() : colA;
+      if (!colB) currentTopic = "CHUNG";
+    } else if (isKapitelHeader(colB)) {
+      currentKapitel = colB.toUpperCase();
+      currentTopic = "CHUNG";
+    } else if (isKapitelHeader(colC)) {
+      currentKapitel = colC.toUpperCase();
+      currentTopic = "CHUNG";
     }
 
-    if (r[1]) {
-      currentTopic = r[1].replace(/\s+/g, " ").trim();
+    // 2. Nhận diện Chủ đề ở cột B (bỏ qua nếu cột B chính là tên Kapitel hoặc chữ STT)
+    if (colB && !isKapitelHeader(colB) && colB.toUpperCase() !== "STT") {
+      currentTopic = colB;
     }
 
-    const article = (r[3] || "").trim();
-    const word = (r[4] || "").trim();
-    const plural = (r[5] || "").trim();
-    const ipaRaw = (r[7] || "").trim();
-    const wortart = (r[8] || "").trim();
-    const example = (r[9] || "").trim();
-    const meaningAI = (r[10] || "").trim();
-    const meaning = (r[11] || "").trim();
-    const customImage = (r[17] || "").trim();
+    const article = cleanLabel(r[3]);
+    const word = cleanLabel(r[4]);
+    const plural = cleanLabel(r[5]);
+    const ipaRaw = cleanLabel(r[7]);
+    const wortart = cleanLabel(r[8]);
+    const example = cleanLabel(r[9]);
+    const meaningAI = cleanLabel(r[10]);
+    const meaning = cleanLabel(r[11]);
+    const customImage = cleanLabel(r[17]);
 
-    if (!word || word === "Neue") continue;
+    // Bỏ qua dòng tiêu đề lặp lại hoặc dòng chưa nhập từ vựng
+    if (!word || word === "Neue" || word === "Từ mới") continue;
 
     const ipa = ipaRaw.toLowerCase().includes("lỗi") ? "" : ipaRaw;
     const id = `${currentKapitel}__${article}__${word}`;
@@ -366,7 +392,6 @@ function getAcceptedAnswers(card) {
   const word = normalizeSpaces(card.word);
   if (!card.article) return [word];
 
-  // Xử lý trường hợp mạo từ kép như "der/die"
   const articles = card.article.split("/").map(a => a.trim()).filter(Boolean);
   const list = articles.map(a => `${a} ${word}`);
   list.push(`${card.article} ${word}`);
@@ -405,11 +430,9 @@ function showTypingFeedback(statusType, titleText, userTyped, card, autoMark) {
     ? `Ví dụ: ${card.example}`
     : "";
 
-  // Phát âm từ chuẩn để ghi nhớ
   const speakPhrase = card.article ? `${card.article.split("/")[0]} ${card.word}` : card.word;
   speakGerman(speakPhrase, 1.0);
 
-  // Tự động cập nhật trạng thái đã thuộc / cần ôn lại
   if (autoMark) {
     progressMap[card.id] = autoMark;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
@@ -427,13 +450,11 @@ function checkTypingAnswer() {
   const accepted = getAcceptedAnswers(card);
   const wordOnly = normalizeSpaces(card.word);
 
-  // 1. Khớp chính xác hoàn toàn (cả mạo từ + chính tả + viết hoa)
   if (accepted.includes(userRaw)) {
     showTypingFeedback("correct", "✅ Chính xác hoàn toàn! Đã lưu vào mục Đã thuộc.", userRaw, card, "known");
     return;
   }
 
-  // 2. Đúng mạo từ & chữ cái nhưng sai viết hoa (ví dụ danh từ không viết hoa chữ cái đầu)
   if (accepted.some(ans => ans.toLowerCase() === userRaw.toLowerCase())) {
     const msg = card.wortart === "Nomen"
       ? "⚠️ Đúng từ, nhưng danh từ tiếng Đức bắt buộc phải viết hoa chữ cái đầu!"
@@ -442,7 +463,6 @@ function checkTypingAnswer() {
     return;
   }
 
-  // 3. Danh từ gõ đúng từ nhưng quên hoặc sai mạo từ der/die/das
   if (card.article && userRaw.toLowerCase() === wordOnly.toLowerCase()) {
     showTypingFeedback(
       "warn",
@@ -454,7 +474,6 @@ function checkTypingAnswer() {
     return;
   }
 
-  // 4. Sai chính tả hoặc sai từ
   showTypingFeedback(
     "wrong",
     "❌ Chưa chính xác — Thẻ đã được đưa vào danh sách Cần ôn lại.",
@@ -464,7 +483,6 @@ function checkTypingAnswer() {
   );
 }
 
-// Nút kiểm tra & phím Enter trong ô gõ
 document.getElementById("btn-check-answer").addEventListener("click", () => {
   if (!typingChecked) {
     checkTypingAnswer();
@@ -484,7 +502,6 @@ elTypingInput.addEventListener("keydown", (e) => {
   }
 });
 
-// Chèn ký tự đặc biệt tiếng Đức tại vị trí con trỏ
 document.querySelectorAll(".umlaut-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const ch = btn.dataset.char;
@@ -497,7 +514,6 @@ document.querySelectorAll(".umlaut-btn").forEach(btn => {
   });
 });
 
-// Các nút trợ giúp trên mặt gõ
 document.getElementById("btn-type-listen").addEventListener("click", () => {
   const card = filteredCards[currentIndex];
   if (!card) return;
@@ -614,7 +630,6 @@ elTopic.addEventListener("change", applyFilters);
 elPos.addEventListener("change", applyFilters);
 elSearch.addEventListener("input", applyFilters);
 
-// Phím tắt bàn phím (bỏ qua khi đang gõ trong ô input)
 document.addEventListener("keydown", (e) => {
   const activeTag = document.activeElement?.tagName;
   if (activeTag === "INPUT" || activeTag === "SELECT") return;
@@ -631,14 +646,16 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Tải file CSV thủ công (dự phòng)
 document.getElementById("csv-file-input").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = (ev) => {
     allCards = transformSheetRows(parseCSV(ev.target.result));
-    document.getElementById("stats-summary").textContent = `Đã nạp ${allCards.length} từ vựng từ file CSV`;
+    const kCount = new Set(allCards.map(c => c.kapitel)).size;
+    const tCount = new Set(allCards.map(c => c.topic)).size;
+    document.getElementById("stats-summary").textContent =
+      `Đã nạp ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ file CSV`;
     populateFilters();
     applyFilters();
   };
@@ -648,14 +665,30 @@ document.getElementById("csv-file-input").addEventListener("change", (e) => {
 // ============================================================================
 // 8. KHỞI CHẠY & TẢI DỮ LIỆU TỪ GOOGLE SHEETS
 // ============================================================================
+async function fetchSheetCSV() {
+  for (const url of CSV_URLS) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const text = await res.text();
+      if (text && !text.trim().startsWith("<!DOCTYPE html")) {
+        return text;
+      }
+    } catch {
+      // Thử URL dự phòng tiếp theo
+    }
+  }
+  throw new Error("Không thể tải dữ liệu từ Google Sheets");
+}
+
 async function init() {
   try {
-    const response = await fetch(CSV_URL);
-    if (!response.ok) throw new Error("Không thể truy cập Google Sheet");
-    const csvText = await response.text();
+    const csvText = await fetchSheetCSV();
     allCards = transformSheetRows(parseCSV(csvText));
+    const kCount = new Set(allCards.map(c => c.kapitel)).size;
+    const tCount = new Set(allCards.map(c => c.topic)).size;
     document.getElementById("stats-summary").textContent =
-      `Đồng bộ thành công ${allCards.length} từ vựng từ Google Sheets`;
+      `Đồng bộ thành công ${allCards.length} từ vựng (${kCount} Kapitel, ${tCount} chủ đề) từ Google Sheets`;
     populateFilters();
     applyFilters();
   } catch (err) {
