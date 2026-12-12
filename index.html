@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deutsch Flashcards - Học & Kiểm Tra Từ Vựng Tiếng Đức</title>
+  <title>Deutsch Flashcards - Học, Gõ & Trắc Nghiệm Tiếng Đức</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -25,226 +25,333 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Thanh chuyển đổi chế độ: Lật thẻ vs Gõ kiểm tra -->
-    <div class="view-switcher" role="tablist">
-      <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
-        🃏 Chế độ Lật thẻ
-      </button>
-      <button class="tab-btn" id="tab-typing" data-view="typing">
-        ⌨️ Mặt Gõ kiểm tra
-      </button>
+  <!-- VÙNG NỀN BIỂU CẢM TƯƠNG TÁC -->
+  <div class="workspace-wrapper mood-neutral" id="workspace-wrapper">
+    <div class="mood-bg-layer" aria-hidden="true">
+      <!-- 1. BIỂU CẢM TRUNG TÍNH / ĐANG HỌC -->
+      <svg class="mood-svg mood-svg-neutral" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g transform="translate(960, 80) rotate(-14)">
+          <circle cx="135" cy="135" r="68" fill="#FFFFFF" />
+          <circle cx="152" cy="126" r="27" fill="#1E242B" />
+          <circle cx="255" cy="112" r="68" fill="#FFFFFF" />
+          <circle cx="272" cy="103" r="27" fill="#1E242B" />
+        </g>
+        <g transform="translate(-60, 470) rotate(-12)">
+          <path d="M 80 220 Q 560 390 1180 180" fill="none" stroke="#8AD9CE" stroke-width="115" stroke-linecap="round" />
+          <path d="M 80 220 Q 560 390 1180 180" fill="none" stroke="#1E242B" stroke-width="26" stroke-linecap="round" />
+        </g>
+      </svg>
+
+      <!-- 2. BIỂU CẢM CƯỜI VUI KHI TRẢ LỜI / GÕ ĐÚNG -->
+      <svg class="mood-svg mood-svg-happy" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g transform="translate(950, 65) rotate(-14)">
+          <circle cx="135" cy="135" r="70" fill="#FFFFFF" />
+          <circle cx="148" cy="122" r="28" fill="#1E242B" />
+          <circle cx="157" cy="113" r="8" fill="#FFFFFF" />
+          <circle cx="258" cy="110" r="70" fill="#FFFFFF" />
+          <circle cx="271" cy="97" r="28" fill="#1E242B" />
+          <circle cx="280" cy="88" r="8" fill="#FFFFFF" />
+        </g>
+        <g transform="translate(70, 140) rotate(-15)">
+          <path d="M 30 90 Q 85 145 140 90" fill="none" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
+          <path d="M 185 85 Q 240 140 295 85" fill="none" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
+        </g>
+        <g transform="translate(140, 450) rotate(-12)">
+          <path d="M 120 140 C 340 120, 740 90, 980 120 C 1030 290, 820 430, 540 430 C 260 430, 80 300, 120 140 Z"
+                fill="#1E242B" stroke="#FCE29C" stroke-width="44" stroke-linejoin="round" />
+          <path d="M 430 395 C 470 305, 650 295, 720 385 C 630 415, 510 415, 430 395 Z"
+                fill="#E85D48" />
+        </g>
+      </svg>
+
+      <!-- 3. BIỂU CẢM GIẬN DỮ KHI TRẢ LỜI / GÕ SAI -->
+      <svg class="mood-svg mood-svg-angry" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        <g transform="translate(945, 75) rotate(-10)">
+          <circle cx="135" cy="145" r="68" fill="#FFFFFF" />
+          <circle cx="135" cy="152" r="28" fill="#1E242B" />
+          <circle cx="258" cy="135" r="68" fill="#FFFFFF" />
+          <circle cx="258" cy="142" r="28" fill="#1E242B" />
+          <path d="M 55 62 L 195 112" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
+          <path d="M 340 52 L 200 108" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
+        </g>
+        <g transform="translate(80, 150) rotate(-8)">
+          <path d="M 30 60 L 145 105" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
+          <path d="M 295 55 L 180 105" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
+        </g>
+        <g transform="translate(60, 520) rotate(-8)">
+          <path d="M 140 270 Q 620 40 1140 260" fill="none" stroke="#F69B8B" stroke-width="110" stroke-linecap="round" />
+          <path d="M 140 270 Q 620 40 1140 260" fill="none" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
+        </g>
+      </svg>
     </div>
 
-    <!-- Thanh bộ lọc -->
-    <section class="controls">
-      <div class="filter-group">
-        <label for="mode-select">Phạm vi học</label>
-        <select id="mode-select">
-          <option value="kapitel">Theo Kapitel</option>
-          <option value="topic">Theo Chủ đề</option>
-          <option value="review">Thẻ cần ôn lại</option>
-        </select>
+    <main class="container">
+      <!-- Thanh chuyển đổi chế độ -->
+      <div class="view-switcher" role="tablist">
+        <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
+          🃏 Chế độ Lật thẻ
+        </button>
+        <button class="tab-btn" id="tab-typing" data-view="typing">
+          ⌨️ Mặt Gõ kiểm tra
+        </button>
+        <button class="tab-btn" id="tab-quiz" data-view="quiz">
+          🎯 Trắc nghiệm ngay
+        </button>
       </div>
 
-      <div class="filter-group" id="kapitel-group">
-        <label for="kapitel-select">Kapitel</label>
-        <select id="kapitel-select">
-          <option value="ALL">Tất cả Kapitel</option>
-        </select>
+      <!-- Thanh bộ lọc -->
+      <section class="controls">
+        <div class="filter-group">
+          <label for="mode-select">Phạm vi học</label>
+          <select id="mode-select">
+            <option value="kapitel">Theo Kapitel</option>
+            <option value="topic">Theo Chủ đề</option>
+            <option value="review">Thẻ cần ôn lại</option>
+          </select>
+        </div>
+
+        <div class="filter-group" id="kapitel-group">
+          <label for="kapitel-select">Kapitel</label>
+          <select id="kapitel-select">
+            <option value="ALL">Tất cả Kapitel</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="topic-select">Chủ đề</label>
+          <select id="topic-select">
+            <option value="ALL">Tất cả chủ đề</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="pos-select">Từ loại (Wortart)</label>
+          <select id="pos-select">
+            <option value="ALL">Tất cả từ loại</option>
+            <option value="Nomen">Danh từ (Nomen)</option>
+            <option value="Verb">Động từ (Verb)</option>
+            <option value="Adj">Tính từ (Adj)</option>
+            <option value="Adv">Trạng từ (Adv)</option>
+            <option value="OTHER">Cụm từ / Khác</option>
+          </select>
+        </div>
+
+        <div class="filter-group search-group">
+          <label for="search-input">Tìm từ</label>
+          <input type="search" id="search-input" placeholder="Nhập từ Đức hoặc nghĩa Việt..." />
+        </div>
+      </section>
+
+      <!-- Thanh tiến độ & bộ đếm 5 từ -->
+      <div class="progress-wrapper">
+        <div class="progress-info">
+          <span id="card-counter">0 / 0</span>
+          <span id="quiz-cycle-badge" class="cycle-pill" title="Cứ học qua 5 từ sẽ xuất hiện 1 thẻ chọn đáp án">
+            🎯 Đố vui sau: 0 / 5 từ
+          </span>
+          <span id="mood-status-pill" class="mood-pill">😌 Đang học</span>
+          <span id="mastered-counter">Đã thuộc: 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
       </div>
 
-      <div class="filter-group">
-        <label for="topic-select">Chủ đề</label>
-        <select id="topic-select">
-          <option value="ALL">Tất cả chủ đề</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label for="pos-select">Từ loại (Wortart)</label>
-        <select id="pos-select">
-          <option value="ALL">Tất cả từ loại</option>
-          <option value="Nomen">Danh từ (Nomen)</option>
-          <option value="Verb">Động từ (Verb)</option>
-          <option value="Adj">Tính từ (Adj)</option>
-          <option value="Adv">Trạng từ (Adv)</option>
-          <option value="OTHER">Cụm từ / Khác</option>
-        </select>
-      </div>
-
-      <div class="filter-group search-group">
-        <label for="search-input">Tìm từ</label>
-        <input type="search" id="search-input" placeholder="Nhập từ Đức hoặc nghĩa Việt..." />
-      </div>
-    </section>
-
-    <!-- Thanh tiến độ -->
-    <div class="progress-wrapper">
-      <div class="progress-info">
-        <span id="card-counter">0 / 0</span>
-        <span id="mastered-counter">Đã thuộc: 0</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-    </div>
-
-    <!-- ================================================================== -->
-    <!-- KHU VỰC 1: CHẾ ĐỘ LẬT THẺ FLASHCARD                                -->
-    <!-- ================================================================== -->
-    <section class="stage" id="flashcard-stage">
-      <div class="flashcard" id="flashcard" tabindex="0">
-        <div class="flashcard-inner" id="flashcard-inner">
-          <!-- MẶT TRƯỚC -->
-          <div class="card-face card-front" id="card-front">
-            <div class="card-meta">
-              <span class="pill" id="front-kapitel">KAPITEL</span>
-              <span class="pill pill-topic" id="front-topic">CHỦ ĐỀ</span>
-              <span class="pill pill-pos" id="front-pos">Wortart</span>
-            </div>
-
-            <div class="word-area">
-              <div class="word-main">
-                <span class="article" id="front-article"></span>
-                <span class="german-word" id="front-word">Đang tải...</span>
+      <!-- ================================================================== -->
+      <!-- KHU VỰC 1: CHẾ ĐỘ LẬT THẺ FLASHCARD                                -->
+      <!-- ================================================================== -->
+      <section class="stage" id="flashcard-stage">
+        <div class="flashcard" id="flashcard" tabindex="0">
+          <div class="flashcard-inner" id="flashcard-inner">
+            <!-- MẶT TRƯỚC -->
+            <div class="card-face card-front" id="card-front">
+              <div class="card-meta">
+                <span class="pill" id="front-kapitel">KAPITEL</span>
+                <span class="pill pill-topic" id="front-topic">CHỦ ĐỀ</span>
+                <span class="pill pill-pos" id="front-pos">Wortart</span>
               </div>
-              <div class="plural-text" id="front-plural"></div>
-              <div class="ipa-text" id="front-ipa"></div>
+
+              <div class="word-area">
+                <div class="word-main">
+                  <span class="article" id="front-article"></span>
+                  <span class="german-word" id="front-word">Đang tải...</span>
+                </div>
+                <div class="plural-text" id="front-plural"></div>
+                <div class="ipa-text" id="front-ipa"></div>
+              </div>
+
+              <div class="audio-controls" onclick="event.stopPropagation()">
+                <button class="btn-audio" id="btn-speak-normal" title="Phát âm chuẩn (Phím A)">
+                  🔊 Nghe phát âm
+                </button>
+                <button class="btn-audio btn-slow" id="btn-speak-slow" title="Đọc chậm 0.7x">
+                  🐢 Đọc chậm
+                </button>
+              </div>
+
+              <div class="flip-hint">Nhấn vào thẻ hoặc phím <kbd>Space</kbd> để xem nghĩa &amp; ví dụ</div>
             </div>
 
-            <div class="audio-controls" onclick="event.stopPropagation()">
-              <button class="btn-audio" id="btn-speak-normal" title="Phát âm chuẩn (Phím A)">
-                🔊 Nghe phát âm
-              </button>
-              <button class="btn-audio btn-slow" id="btn-speak-slow" title="Đọc chậm 0.7x">
-                🐢 Đọc chậm
-              </button>
-            </div>
+            <!-- MẶT SAU -->
+            <div class="card-face card-back" id="card-back">
+              <div class="card-meta">
+                <span class="pill" id="back-word-mini">Từ vựng</span>
+                <span class="pill pill-pos" id="back-pos">Wortart</span>
+              </div>
 
-            <div class="flip-hint">Nhấn vào thẻ hoặc phím <kbd>Space</kbd> để xem nghĩa &amp; ví dụ</div>
-          </div>
+              <div class="back-content">
+                <div class="back-main-info">
+                  <h2 class="meaning-primary" id="back-meaning">Nghĩa tiếng Việt</h2>
+                  <p class="meaning-ai" id="back-meaning-ai"></p>
 
-          <!-- MẶT SAU -->
-          <div class="card-face card-back" id="card-back">
-            <div class="card-meta">
-              <span class="pill" id="back-word-mini">Từ vựng</span>
-              <span class="pill pill-pos" id="back-pos">Wortart</span>
-            </div>
-
-            <div class="back-content">
-              <div class="back-main-info">
-                <h2 class="meaning-primary" id="back-meaning">Nghĩa tiếng Việt</h2>
-                <p class="meaning-ai" id="back-meaning-ai"></p>
-
-                <div class="example-box" id="example-box">
-                  <div class="example-header">
-                    <span>Ví dụ (Beispiele)</span>
-                    <button class="btn-mini-audio" id="btn-speak-example" onclick="event.stopPropagation()">
-                      🔊 Nghe câu ví dụ
-                    </button>
+                  <div class="example-box" id="example-box">
+                    <div class="example-header">
+                      <span>Ví dụ (Beispiele)</span>
+                      <button class="btn-mini-audio" id="btn-speak-example" onclick="event.stopPropagation()">
+                        🔊 Nghe câu ví dụ
+                      </button>
+                    </div>
+                    <p class="example-text" id="back-example"></p>
                   </div>
-                  <p class="example-text" id="back-example"></p>
+                </div>
+
+                <div class="image-box hidden" id="image-box">
+                  <img id="card-image" alt="Hình minh họa từ vựng" loading="lazy" />
+                  <span class="img-caption">Ảnh minh họa (Wikipedia)</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div class="image-box hidden" id="image-box">
-                <img id="card-image" alt="Hình minh họa từ vựng" loading="lazy" />
-                <span class="img-caption">Ảnh minh họa (Wikipedia)</span>
+      <!-- ================================================================== -->
+      <!-- KHU VỰC 2: MẶT GÕ KIỂM TRA (SPELLING / RECALL TEST)                -->
+      <!-- ================================================================== -->
+      <section class="typing-stage hidden" id="typing-stage">
+        <div class="typing-card" id="typing-card">
+          <div class="card-meta">
+            <span class="pill" id="type-kapitel">KAPITEL</span>
+            <span class="pill pill-topic" id="type-topic">CHỦ ĐỀ</span>
+            <span class="pill pill-pos" id="type-pos">Wortart</span>
+          </div>
+
+          <div class="typing-prompt">
+            <p class="prompt-label">Viết từ tiếng Đức tương ứng (kèm <strong>der / die / das</strong> nếu là danh từ):</p>
+            <h2 class="typing-meaning" id="type-meaning">Đang tải...</h2>
+            <p class="typing-meaning-ai" id="type-meaning-ai"></p>
+            <p class="typing-plural-hint" id="type-plural-hint"></p>
+          </div>
+
+          <div class="typing-input-area">
+            <div class="input-row">
+              <input
+                type="text"
+                id="typing-input"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Ví dụ: der Name, gehen, guten Tag..."
+              />
+              <button class="btn-check" id="btn-check-answer">Kiểm tra ↵</button>
+            </div>
+
+            <!-- Bàn phím ký tự đặc biệt tiếng Đức -->
+            <div class="umlaut-bar">
+              <span class="umlaut-label">Ký tự Đức:</span>
+              <button type="button" class="umlaut-btn" data-char="ä">ä</button>
+              <button type="button" class="umlaut-btn" data-char="ö">ö</button>
+              <button type="button" class="umlaut-btn" data-char="ü">ü</button>
+              <button type="button" class="umlaut-btn" data-char="ß">ß</button>
+              <button type="button" class="umlaut-btn" data-char="Ä">Ä</button>
+              <button type="button" class="umlaut-btn" data-char="Ö">Ö</button>
+              <button type="button" class="umlaut-btn" data-char="Ü">Ü</button>
+            </div>
+
+            <div class="typing-helpers">
+              <button type="button" class="btn-helper" id="btn-type-listen">🔊 Nghe phát âm gợi ý</button>
+              <button type="button" class="btn-helper" id="btn-type-hint">💡 Gợi ý chữ cái</button>
+              <button type="button" class="btn-helper" id="btn-type-reveal">👁️ Hiện đáp án</button>
+            </div>
+          </div>
+
+          <!-- Hộp kết quả sau khi kiểm tra -->
+          <div class="typing-feedback hidden" id="typing-feedback">
+            <div class="feedback-status" id="feedback-status"></div>
+            <div class="feedback-answer-box" id="feedback-answer-box">
+              <div class="feedback-word-row">
+                <span class="feedback-correct-word" id="feedback-correct-word"></span>
+                <span class="feedback-ipa" id="feedback-ipa"></span>
+                <button type="button" class="btn-mini-audio" id="btn-feedback-speak">🔊 Nghe</button>
               </div>
+              <p class="feedback-user-typed" id="feedback-user-typed"></p>
+              <p class="feedback-example" id="feedback-example"></p>
             </div>
+            <p class="next-enter-hint">Nhấn phím <kbd>Enter</kbd> hoặc nút <strong>Tiếp →</strong> để sang từ tiếp theo</p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================================================================== -->
-    <!-- KHU VỰC 2: MẶT GÕ KIỂM TRA (SPELLING / RECALL TEST)                -->
-    <!-- ================================================================== -->
-    <section class="typing-stage hidden" id="typing-stage">
-      <div class="typing-card" id="typing-card">
-        <div class="card-meta">
-          <span class="pill" id="type-kapitel">KAPITEL</span>
-          <span class="pill pill-topic" id="type-topic">CHỦ ĐỀ</span>
-          <span class="pill pill-pos" id="type-pos">Wortart</span>
-        </div>
-
-        <div class="typing-prompt">
-          <p class="prompt-label">Viết từ tiếng Đức tương ứng (kèm <strong>der / die / das</strong> nếu là danh từ):</p>
-          <h2 class="typing-meaning" id="type-meaning">Đang tải...</h2>
-          <p class="typing-meaning-ai" id="type-meaning-ai"></p>
-          <p class="typing-plural-hint" id="type-plural-hint"></p>
-        </div>
-
-        <div class="typing-input-area">
-          <div class="input-row">
-            <input
-              type="text"
-              id="typing-input"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Ví dụ: der Name, gehen, guten Tag..."
-            />
-            <button class="btn-check" id="btn-check-answer">Kiểm tra ↵</button>
+      <!-- ================================================================== -->
+      <!-- KHU VỰC 3: THẺ CHỌN ĐÁP ÁN (XUẤT HIỆN SAU MỖI 5 TỪ HOẶC KHI CHỌN)  -->
+      <!-- ================================================================== -->
+      <section class="quiz-stage hidden" id="quiz-stage">
+        <div class="quiz-card" id="quiz-card">
+          <div class="card-meta">
+            <span class="pill pill-quiz-badge" id="quiz-badge">🎯 KIỂM TRA NHANH SAU 5 TỪ</span>
+            <span class="pill pill-topic" id="quiz-direction-badge">Việt → Đức</span>
+            <span class="pill pill-pos" id="quiz-pos">Wortart</span>
           </div>
 
-          <!-- Bàn phím ký tự đặc biệt tiếng Đức -->
-          <div class="umlaut-bar">
-            <span class="umlaut-label">Ký tự Đức:</span>
-            <button type="button" class="umlaut-btn" data-char="ä">ä</button>
-            <button type="button" class="umlaut-btn" data-char="ö">ö</button>
-            <button type="button" class="umlaut-btn" data-char="ü">ü</button>
-            <button type="button" class="umlaut-btn" data-char="ß">ß</button>
-            <button type="button" class="umlaut-btn" data-char="Ä">Ä</button>
-            <button type="button" class="umlaut-btn" data-char="Ö">Ö</button>
-            <button type="button" class="umlaut-btn" data-char="Ü">Ü</button>
-          </div>
-
-          <div class="typing-helpers">
-            <button type="button" class="btn-helper" id="btn-type-listen">🔊 Nghe phát âm gợi ý</button>
-            <button type="button" class="btn-helper" id="btn-type-hint">💡 Gợi ý chữ cái</button>
-            <button type="button" class="btn-helper" id="btn-type-reveal">👁️ Hiện đáp án</button>
-          </div>
-        </div>
-
-        <!-- Hộp kết quả sau khi kiểm tra -->
-        <div class="typing-feedback hidden" id="typing-feedback">
-          <div class="feedback-status" id="feedback-status"></div>
-          <div class="feedback-answer-box" id="feedback-answer-box">
-            <div class="feedback-word-row">
-              <span class="feedback-correct-word" id="feedback-correct-word"></span>
-              <span class="feedback-ipa" id="feedback-ipa"></span>
-              <button type="button" class="btn-mini-audio" id="btn-feedback-speak">🔊 Nghe</button>
+          <div class="quiz-prompt">
+            <p class="quiz-instruction" id="quiz-instruction">Chọn từ tiếng Đức đúng với nghĩa dưới đây:</p>
+            <div class="quiz-question-row">
+              <h2 class="quiz-question-text" id="quiz-question-text">Đang tạo câu hỏi...</h2>
+              <button type="button" class="btn-audio hidden" id="btn-quiz-speak" title="Nghe phát âm tiếng Đức">
+                🔊 Nghe
+              </button>
             </div>
-            <p class="feedback-user-typed" id="feedback-user-typed"></p>
-            <p class="feedback-example" id="feedback-example"></p>
+            <p class="quiz-sub-hint" id="quiz-sub-hint"></p>
           </div>
-          <p class="next-enter-hint">Nhấn phím <kbd>Enter</kbd> hoặc nút <strong>Tiếp →</strong> để sang từ tiếp theo</p>
+
+          <!-- 4 lựa chọn đáp án (phím tắt 1, 2, 3, 4) -->
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <!-- Phản hồi sau khi chọn đáp án -->
+          <div class="quiz-result hidden" id="quiz-result">
+            <div class="quiz-result-title" id="quiz-result-title"></div>
+            <p class="quiz-result-detail" id="quiz-result-detail"></p>
+            <p class="quiz-result-example" id="quiz-result-example"></p>
+          </div>
+
+          <div class="quiz-footer-actions">
+            <button type="button" class="btn-helper" id="btn-quiz-skip">Bỏ qua thẻ này</button>
+            <button type="button" class="btn-check hidden" id="btn-quiz-continue">Tiếp tục học →</button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Điều hướng & Đánh giá mức độ nhớ -->
-    <section class="actions">
-      <button class="btn-nav" id="btn-prev" title="Thẻ trước (Phím ←)">← Trước</button>
-      <button class="btn-status btn-again" id="btn-again">🔁 Cần ôn lại</button>
-      <button class="btn-status btn-known" id="btn-known">✅ Đã thuộc</button>
-      <button class="btn-nav" id="btn-shuffle" title="Xáo trộn thẻ">🔀 Trộn</button>
-      <button class="btn-nav" id="btn-next" title="Thẻ tiếp theo (Phím →)">Tiếp →</button>
-    </section>
+      <!-- Điều hướng & Đánh giá mức độ nhớ -->
+      <section class="actions" id="main-actions">
+        <button class="btn-nav" id="btn-prev" title="Thẻ trước (Phím ←)">← Trước</button>
+        <button class="btn-status btn-again" id="btn-again">🔁 Cần ôn lại</button>
+        <button class="btn-status btn-known" id="btn-known">✅ Đã thuộc</button>
+        <button class="btn-nav" id="btn-shuffle" title="Xáo trộn thẻ">🔀 Trộn</button>
+        <button class="btn-nav" id="btn-next" title="Thẻ tiếp theo (Phím →)">Tiếp →</button>
+      </section>
 
-    <!-- Dự phòng tải CSV thủ công nếu Sheet chưa bật chia sẻ công khai -->
-    <details class="fallback-box">
-      <summary>⚙️ Cấu hình nguồn dữ liệu / Tải file CSV thủ công</summary>
-      <p>
-        Nếu trình duyệt báo lỗi không tải được Google Sheet, hãy đảm bảo bạn đã bật quyền
-        <strong>"Bất kỳ ai có đường liên kết đều có thể xem"</strong> trên Google Sheets, hoặc tải file
-        <code>.csv</code> (từ <em>Tệp → Tải xuống → Giá trị được phân tách bằng dấu phẩy</em>) lên đây:
-      </p>
-      <input type="file" id="csv-file-input" accept=".csv" />
-    </details>
-  </main>
+      <!-- Dự phòng tải CSV thủ công nếu Sheet chưa bật chia sẻ công khai -->
+      <details class="fallback-box">
+        <summary>⚙️ Cấu hình nguồn dữ liệu / Tải file CSV thủ công</summary>
+        <p>
+          Nếu trình duyệt báo lỗi không tải được Google Sheet, hãy đảm bảo bạn đã bật quyền
+          <strong>"Bất kỳ ai có đường liên kết đều có thể xem"</strong> trên Google Sheets, hoặc tải file
+          <code>.csv</code> (từ <em>Tệp → Tải xuống → Giá trị được phân tách bằng dấu phẩy</em>) lên đây:
+        </p>
+        <input type="file" id="csv-file-input" accept=".csv" />
+      </details>
+    </main>
+  </div>
 
   <script src="app.js"></script>
 </body>
