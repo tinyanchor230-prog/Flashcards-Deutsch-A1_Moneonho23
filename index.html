@@ -16,73 +16,118 @@
       </div>
     </div>
 
-    <div class="legend">
-      <span class="badge badge-der">der (Giống đực)</span>
-      <span class="badge badge-die">die (Giống cái)</span>
-      <span class="badge badge-das">das (Giống trung)</span>
-      <span class="badge badge-verb">Verb (Động từ)</span>
-      <span class="badge badge-other">Khác (Adj/Adv...)</span>
+    <div class="header-right">
+      <button type="button" class="sound-toggle-btn" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
+        👏😆 Âm thanh: Vỗ tay &amp; Cười
+      </button>
+
+      <div class="legend">
+        <span class="badge badge-der">der (Giống đực)</span>
+        <span class="badge badge-die">die (Giống cái)</span>
+        <span class="badge badge-das">das (Giống trung)</span>
+        <span class="badge badge-verb">Verb (Động từ)</span>
+        <span class="badge badge-other">Khác (Adj/Adv...)</span>
+      </div>
     </div>
   </header>
 
   <!-- VÙNG NỀN BIỂU CẢM TƯƠNG TÁC -->
   <div class="workspace-wrapper mood-neutral" id="workspace-wrapper">
     <div class="mood-bg-layer" aria-hidden="true">
-      <!-- 1. BIỂU CẢM TRUNG TÍNH / ĐANG HỌC -->
-      <svg class="mood-svg mood-svg-neutral" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <g transform="translate(960, 80) rotate(-14)">
-          <circle cx="135" cy="135" r="68" fill="#FFFFFF" />
-          <circle cx="152" cy="126" r="27" fill="#1E242B" />
-          <circle cx="255" cy="112" r="68" fill="#FFFFFF" />
-          <circle cx="272" cy="103" r="27" fill="#1E242B" />
-        </g>
-        <g transform="translate(-60, 470) rotate(-12)">
-          <path d="M 80 220 Q 560 390 1180 180" fill="none" stroke="#8AD9CE" stroke-width="115" stroke-linecap="round" />
-          <path d="M 80 220 Q 560 390 1180 180" fill="none" stroke="#1E242B" stroke-width="26" stroke-linecap="round" />
-        </g>
-      </svg>
-
-      <!-- 2. BIỂU CẢM CƯỜI VUI KHI TRẢ LỜI / GÕ ĐÚNG -->
-      <svg class="mood-svg mood-svg-happy" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <g transform="translate(950, 65) rotate(-14)">
-          <circle cx="135" cy="135" r="70" fill="#FFFFFF" />
-          <circle cx="148" cy="122" r="28" fill="#1E242B" />
-          <circle cx="157" cy="113" r="8" fill="#FFFFFF" />
-          <circle cx="258" cy="110" r="70" fill="#FFFFFF" />
-          <circle cx="271" cy="97" r="28" fill="#1E242B" />
-          <circle cx="280" cy="88" r="8" fill="#FFFFFF" />
-        </g>
-        <g transform="translate(70, 140) rotate(-15)">
-          <path d="M 30 90 Q 85 145 140 90" fill="none" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
-          <path d="M 185 85 Q 240 140 295 85" fill="none" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
-        </g>
-        <g transform="translate(140, 450) rotate(-12)">
-          <path d="M 120 140 C 340 120, 740 90, 980 120 C 1030 290, 820 430, 540 430 C 260 430, 80 300, 120 140 Z"
-                fill="#1E242B" stroke="#FCE29C" stroke-width="44" stroke-linejoin="round" />
-          <path d="M 430 395 C 470 305, 650 295, 720 385 C 630 415, 510 415, 430 395 Z"
-                fill="#E85D48" />
-        </g>
-      </svg>
-
-      <!-- 3. BIỂU CẢM GIẬN DỮ KHI TRẢ LỜI / GÕ SAI -->
-      <svg class="mood-svg mood-svg-angry" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-        <g transform="translate(945, 75) rotate(-10)">
-          <circle cx="135" cy="145" r="68" fill="#FFFFFF" />
-          <circle cx="135" cy="152" r="28" fill="#1E242B" />
-          <circle cx="258" cy="135" r="68" fill="#FFFFFF" />
-          <circle cx="258" cy="142" r="28" fill="#1E242B" />
-          <path d="M 55 62 L 195 112" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
-          <path d="M 340 52 L 200 108" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
-        </g>
-        <g transform="translate(80, 150) rotate(-8)">
-          <path d="M 30 60 L 145 105" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
-          <path d="M 295 55 L 180 105" stroke="#1E242B" stroke-width="22" stroke-linecap="round" />
-        </g>
-        <g transform="translate(60, 520) rotate(-8)">
-          <path d="M 140 270 Q 620 40 1140 260" fill="none" stroke="#F69B8B" stroke-width="110" stroke-linecap="round" />
-          <path d="M 140 270 Q 620 40 1140 260" fill="none" stroke="#1E242B" stroke-width="28" stroke-linecap="round" />
-        </g>
-      </svg>
+      <div class="mood-slide mood-slide-neutral"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#95B3E3"/>
+  <!-- Mắt trái siêu to -->
+  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="372" r="74" fill="#231F20"/>
+  <!-- Mắt phải siêu to -->
+  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="372" r="74" fill="#231F20"/>
+  <!-- Miệng gạch ngang điềm tĩnh cỡ lớn -->
+  <g transform="translate(720, 770) scale(2.15)">
+    <line x1="-68" y1="0" x2="68" y2="0" stroke="#231F20" stroke-width="14" stroke-linecap="round"/>
+  </g>
+</svg></div>
+      <div class="mood-slide mood-slide-unmastered"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#B5A4D5"/>
+  <!-- Mắt trái siêu to -->
+  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="375" r="74" fill="#231F20"/>
+  <!-- Mắt phải siêu to -->
+  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="375" r="74" fill="#231F20"/>
+  <!-- Miệng gợn sóng bối rối cỡ lớn -->
+  <g transform="translate(720, 770) scale(2.15)">
+    <path d="M -76 0 L -50 -14 L -25 12 L 0 -14 L 25 12 L 50 -14 L 76 0"
+          fill="none" stroke="#231F20" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg></div>
+      <div class="mood-slide mood-slide-happy"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#7BC950"/>
+  <!-- Mắt trái siêu to -->
+  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="235" cy="358" r="74" fill="#231F20"/>
+  <circle cx="258" cy="332" r="20" fill="#FFFFFF"/>
+  <circle cx="218" cy="382" r="9" fill="#FFFFFF"/>
+  <!-- Mắt phải siêu to -->
+  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="1205" cy="358" r="74" fill="#231F20"/>
+  <circle cx="1228" cy="332" r="20" fill="#FFFFFF"/>
+  <circle cx="1188" cy="382" r="9" fill="#FFFFFF"/>
+  <!-- Miệng cười há to cỡ lớn với lưỡi đỏ hồng -->
+  <g transform="translate(720, 748) scale(2.15)">
+    <path d="M -96 -24 C -96 -34, 96 -34, 96 -24 C 96 36, 52 66, 0 66 C -52 66, -96 36, -96 -24 Z" fill="#231F20"/>
+    <path d="M -58 24 C -40 0, 40 0, 58 24 C 42 54, -42 54, -58 24 Z" fill="#E85A4F"/>
+  </g>
+</svg></div>
+      <div class="mood-slide mood-slide-minor"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#F7D154"/>
+  <!-- Mắt trái siêu to -->
+  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="235" cy="372" r="74" fill="#231F20"/>
+  <circle cx="256" cy="348" r="16" fill="#FFFFFF"/>
+  <!-- Mắt phải siêu to -->
+  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="1205" cy="372" r="74" fill="#231F20"/>
+  <circle cx="1226" cy="348" r="16" fill="#FFFFFF"/>
+  <!-- Miệng mỉm cười cong lớn kèm lưỡi lè tinh nghịch -->
+  <g transform="translate(720, 745) scale(2.15)">
+    <path d="M -78 -14 Q 0 46 78 -14" fill="none" stroke="#231F20" stroke-width="14" stroke-linecap="round"/>
+    <path d="M -24 12 C -24 44, 16 44, 16 12 Z" fill="#E85A4F" stroke="#231F20" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg></div>
+      <div class="mood-slide mood-slide-medium"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#F39340"/>
+  <!-- Mắt trái siêu to -->
+  <circle cx="185" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="232" cy="360" r="74" fill="#231F20"/>
+  <!-- Mắt phải siêu to -->
+  <circle cx="1255" cy="370" r="168" fill="#FFFFFF"/>
+  <circle cx="1208" cy="360" r="74" fill="#231F20"/>
+  <!-- Miệng tròn lo lắng cỡ lớn -->
+  <g transform="translate(720, 760) scale(2.15)">
+    <ellipse cx="0" cy="0" rx="62" ry="46" fill="#231F20"/>
+    <path d="M -44 16 C -28 -6, 28 -6, 44 16 C 28 42, -28 42, -44 16 Z" fill="#E85A4F"/>
+  </g>
+</svg></div>
+      <div class="mood-slide mood-slide-angry"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1440" height="900" fill="#E24A42"/>
+  <!-- Mắt trái siêu to + mí mắt cau xếch giận dữ -->
+  <g>
+    <circle cx="185" cy="375" r="168" fill="#FFFFFF"/>
+    <circle cx="235" cy="386" r="74" fill="#231F20"/>
+    <polygon points="10,190 365,300 365,180 10,180" fill="#E24A42"/>
+  </g>
+  <!-- Mắt phải siêu to + mí mắt cau xếch giận dữ -->
+  <g>
+    <circle cx="1255" cy="375" r="168" fill="#FFFFFF"/>
+    <circle cx="1205" cy="386" r="74" fill="#231F20"/>
+    <polygon points="1075,300 1430,190 1430,180 1075,180" fill="#E24A42"/>
+  </g>
+  <!-- Miệng mếu giận dữ úp ngược cỡ lớn -->
+  <g transform="translate(720, 785) scale(2.15)">
+    <path d="M -74 16 Q 0 -42 74 16" fill="none" stroke="#231F20" stroke-width="15" stroke-linecap="round"/>
+  </g>
+</svg></div>
     </div>
 
     <main class="container">
@@ -149,7 +194,7 @@
           <span id="quiz-cycle-badge" class="cycle-pill" title="Cứ học qua 5 từ sẽ xuất hiện 1 thẻ chọn đáp án">
             🎯 Đố vui sau: 0 / 5 từ
           </span>
-          <span id="mood-status-pill" class="mood-pill">😌 Đang học</span>
+          <span id="mood-status-pill" class="mood-pill">😐 Đang học</span>
           <span id="mastered-counter">Đã thuộc: 0</span>
         </div>
         <div class="progress-bar">
@@ -314,10 +359,8 @@
             <p class="quiz-sub-hint" id="quiz-sub-hint"></p>
           </div>
 
-          <!-- 4 lựa chọn đáp án (phím tắt 1, 2, 3, 4) -->
           <div class="quiz-options" id="quiz-options"></div>
 
-          <!-- Phản hồi sau khi chọn đáp án -->
           <div class="quiz-result hidden" id="quiz-result">
             <div class="quiz-result-title" id="quiz-result-title"></div>
             <p class="quiz-result-detail" id="quiz-result-detail"></p>
@@ -340,7 +383,16 @@
         <button class="btn-nav" id="btn-next" title="Thẻ tiếp theo (Phím →)">Tiếp →</button>
       </section>
 
-      <!-- Dự phòng tải CSV thủ công nếu Sheet chưa bật chia sẻ công khai -->
+      <!-- Chú thích thang màu biểu cảm -->
+      <div class="mood-legend-bar">
+        <span class="m-dot m-green">😄 Đúng / Đã thuộc</span>
+        <span class="m-dot m-yellow">😋 Sai ít</span>
+        <span class="m-dot m-orange">😮 Sai nhiều hơn ít</span>
+        <span class="m-dot m-red">😠 Sai nhiều / Giận dữ</span>
+        <span class="m-dot m-lavender">〰️ Thẻ chưa thuộc</span>
+      </div>
+
+      <!-- Dự phòng tải CSV thủ công -->
       <details class="fallback-box">
         <summary>⚙️ Cấu hình nguồn dữ liệu / Tải file CSV thủ công</summary>
         <p>
