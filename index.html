@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Deutsch Flashcards - Học Từ Vựng Tiếng Đức</title>
+  <title>Deutsch Flashcards - Học & Kiểm Tra Từ Vựng Tiếng Đức</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -26,10 +26,20 @@
   </header>
 
   <main class="container">
+    <!-- Thanh chuyển đổi chế độ: Lật thẻ vs Gõ kiểm tra -->
+    <div class="view-switcher" role="tablist">
+      <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
+        🃏 Chế độ Lật thẻ
+      </button>
+      <button class="tab-btn" id="tab-typing" data-view="typing">
+        ⌨️ Mặt Gõ kiểm tra
+      </button>
+    </div>
+
     <!-- Thanh bộ lọc -->
     <section class="controls">
       <div class="filter-group">
-        <label for="mode-select">Chế độ học</label>
+        <label for="mode-select">Phạm vi học</label>
         <select id="mode-select">
           <option value="kapitel">Theo Kapitel</option>
           <option value="topic">Theo Chủ đề</option>
@@ -80,8 +90,10 @@
       </div>
     </div>
 
-    <!-- Khu vực Flashcard -->
-    <section class="stage">
+    <!-- ================================================================== -->
+    <!-- KHU VỰC 1: CHẾ ĐỘ LẬT THẺ FLASHCARD                                -->
+    <!-- ================================================================== -->
+    <section class="stage" id="flashcard-stage">
       <div class="flashcard" id="flashcard" tabindex="0">
         <div class="flashcard-inner" id="flashcard-inner">
           <!-- MẶT TRƯỚC -->
@@ -142,6 +154,73 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- KHU VỰC 2: MẶT GÕ KIỂM TRA (SPELLING / RECALL TEST)                -->
+    <!-- ================================================================== -->
+    <section class="typing-stage hidden" id="typing-stage">
+      <div class="typing-card" id="typing-card">
+        <div class="card-meta">
+          <span class="pill" id="type-kapitel">KAPITEL</span>
+          <span class="pill pill-topic" id="type-topic">CHỦ ĐỀ</span>
+          <span class="pill pill-pos" id="type-pos">Wortart</span>
+        </div>
+
+        <div class="typing-prompt">
+          <p class="prompt-label">Viết từ tiếng Đức tương ứng (kèm <strong>der / die / das</strong> nếu là danh từ):</p>
+          <h2 class="typing-meaning" id="type-meaning">Đang tải...</h2>
+          <p class="typing-meaning-ai" id="type-meaning-ai"></p>
+          <p class="typing-plural-hint" id="type-plural-hint"></p>
+        </div>
+
+        <div class="typing-input-area">
+          <div class="input-row">
+            <input
+              type="text"
+              id="typing-input"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Ví dụ: der Name, gehen, guten Tag..."
+            />
+            <button class="btn-check" id="btn-check-answer">Kiểm tra ↵</button>
+          </div>
+
+          <!-- Bàn phím ký tự đặc biệt tiếng Đức -->
+          <div class="umlaut-bar">
+            <span class="umlaut-label">Ký tự Đức:</span>
+            <button type="button" class="umlaut-btn" data-char="ä">ä</button>
+            <button type="button" class="umlaut-btn" data-char="ö">ö</button>
+            <button type="button" class="umlaut-btn" data-char="ü">ü</button>
+            <button type="button" class="umlaut-btn" data-char="ß">ß</button>
+            <button type="button" class="umlaut-btn" data-char="Ä">Ä</button>
+            <button type="button" class="umlaut-btn" data-char="Ö">Ö</button>
+            <button type="button" class="umlaut-btn" data-char="Ü">Ü</button>
+          </div>
+
+          <div class="typing-helpers">
+            <button type="button" class="btn-helper" id="btn-type-listen">🔊 Nghe phát âm gợi ý</button>
+            <button type="button" class="btn-helper" id="btn-type-hint">💡 Gợi ý chữ cái</button>
+            <button type="button" class="btn-helper" id="btn-type-reveal">👁️ Hiện đáp án</button>
+          </div>
+        </div>
+
+        <!-- Hộp kết quả sau khi kiểm tra -->
+        <div class="typing-feedback hidden" id="typing-feedback">
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="feedback-answer-box" id="feedback-answer-box">
+            <div class="feedback-word-row">
+              <span class="feedback-correct-word" id="feedback-correct-word"></span>
+              <span class="feedback-ipa" id="feedback-ipa"></span>
+              <button type="button" class="btn-mini-audio" id="btn-feedback-speak">🔊 Nghe</button>
+            </div>
+            <p class="feedback-user-typed" id="feedback-user-typed"></p>
+            <p class="feedback-example" id="feedback-example"></p>
+          </div>
+          <p class="next-enter-hint">Nhấn phím <kbd>Enter</kbd> hoặc nút <strong>Tiếp →</strong> để sang từ tiếp theo</p>
         </div>
       </div>
     </section>
