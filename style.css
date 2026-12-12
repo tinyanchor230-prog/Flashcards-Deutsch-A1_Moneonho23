@@ -46,6 +46,10 @@ body {
   min-height: 100vh;
 }
 
+.hidden {
+  display: none !important;
+}
+
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
@@ -99,8 +103,37 @@ body {
 
 .container {
   max-width: 960px;
-  margin: 24px auto;
+  margin: 20px auto;
   padding: 0 16px 40px;
+}
+
+/* Thanh chuyển đổi chế độ */
+.view-switcher {
+  display: flex;
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 9px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: #1d4ed8;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .controls {
@@ -393,10 +426,6 @@ kbd {
   text-align: center;
 }
 
-.image-box.hidden {
-  display: none;
-}
-
 .image-box img {
   width: 100%;
   height: 150px;
@@ -410,6 +439,251 @@ kbd {
   font-size: 0.72rem;
   color: var(--muted);
   margin-top: 4px;
+}
+
+/* ================================================================== */
+/* MẶT GÕ KIỂM TRA (TYPING TEST)                                      */
+/* ================================================================== */
+.typing-stage {
+  margin-bottom: 20px;
+}
+
+.typing-card {
+  background: var(--surface);
+  border-radius: 20px;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.typing-prompt {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.prompt-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.typing-meaning {
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.typing-meaning-ai {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.typing-plural-hint {
+  font-size: 0.88rem;
+  color: #2563eb;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.typing-input-area {
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+#typing-input {
+  flex: 1;
+  padding: 13px 16px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#typing-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#typing-input.input-correct {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+#typing-input.input-warn {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+#typing-input.input-wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.btn-check {
+  padding: 0 20px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-check:hover {
+  background: #1d4ed8;
+}
+
+.umlaut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.umlaut-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.umlaut-btn {
+  width: 34px;
+  height: 32px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.umlaut-btn:hover {
+  background: #e2e8f0;
+}
+
+.typing-helpers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-helper {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+
+.btn-helper:hover {
+  background: #f1f5f9;
+}
+
+/* Hộp phản hồi kết quả gõ */
+.typing-feedback {
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+.typing-feedback.fb-correct {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.typing-feedback.fb-warn {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.typing-feedback.fb-wrong {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.feedback-status {
+  font-weight: 800;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.fb-correct .feedback-status { color: #15803d; }
+.fb-warn .feedback-status { color: #b45309; }
+.fb-wrong .feedback-status { color: #dc2626; }
+
+.feedback-word-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.feedback-correct-word {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.color-der { color: var(--der-color); }
+.color-die { color: var(--die-color); }
+.color-das { color: var(--das-color); }
+.color-dual { color: var(--dual-color); }
+.color-verb { color: var(--verb-color); }
+.color-other { color: var(--other-color); }
+
+.feedback-ipa {
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.feedback-user-typed {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.feedback-example {
+  font-size: 0.92rem;
+  color: #1e293b;
+  font-style: italic;
+}
+
+.next-enter-hint {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: right;
 }
 
 /* Nút điều hướng */
@@ -480,5 +754,11 @@ kbd {
   }
   .image-box img {
     height: 160px;
+  }
+  .input-row {
+    flex-direction: column;
+  }
+  .btn-check {
+    padding: 12px;
   }
 }
