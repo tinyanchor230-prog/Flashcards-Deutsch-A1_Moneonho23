@@ -63,12 +63,18 @@ body {
   z-index: 10;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
-  padding: 12px 24px;
+  padding: 10px 20px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.topbar-filters {
+  flex: 1 1 520px;
+  min-width: 280px;
+  max-width: 820px;
 }
 
 .brand {
@@ -267,39 +273,48 @@ body {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
 
-.controls {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-  gap: 10px;
-  background: var(--surface);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  margin-bottom: 14px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+.topbar .controls {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 8px;
+  background: #f8fafc;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 0;
+  box-shadow: none;
+  overflow-x: auto;
 }
 
-.filter-group {
+.topbar .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
+  min-width: 108px;
+  flex: 1 1 0;
 }
 
-.filter-group label {
-  font-size: 0.76rem;
-  font-weight: 600;
+.topbar .filter-group.search-group {
+  min-width: 135px;
+  flex: 1.35 1 0;
+}
+
+.topbar .filter-group label {
+  font-size: 0.68rem;
+  font-weight: 700;
   color: var(--muted);
+  white-space: nowrap;
 }
 
-select, input[type="search"] {
-  padding: 7px 10px;
+.topbar select, .topbar input[type="search"] {
+  padding: 5px 8px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 0.88rem;
+  border-radius: 7px;
+  font-size: 0.8rem;
   background: #fff;
   color: var(--text);
+  width: 100%;
 }
 
 .progress-wrapper {
@@ -1782,6 +1797,50 @@ kbd {
       </div>
     </div>
 
+    <div class="topbar-filters">
+      <section class="controls">
+        <div class="filter-group">
+          <label for="mode-select">Phạm vi học</label>
+          <select id="mode-select">
+            <option value="kapitel">Theo Kapitel</option>
+            <option value="topic">Theo Chủ đề</option>
+            <option value="review">Thẻ cần ôn lại</option>
+          </select>
+        </div>
+
+        <div class="filter-group" id="kapitel-group">
+          <label for="kapitel-select">Kapitel</label>
+          <select id="kapitel-select">
+            <option value="ALL">Tất cả Kapitel</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="topic-select">Chủ đề</label>
+          <select id="topic-select">
+            <option value="ALL">Tất cả chủ đề</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="pos-select">Từ loại (Wortart)</label>
+          <select id="pos-select">
+            <option value="ALL">Tất cả từ loại</option>
+            <option value="Nomen">Danh từ (Nomen)</option>
+            <option value="Verb">Động từ (Verb)</option>
+            <option value="Adj">Tính từ (Adj)</option>
+            <option value="Adv">Trạng từ (Adv)</option>
+            <option value="OTHER">Cụm từ / Khác</option>
+          </select>
+        </div>
+
+        <div class="filter-group search-group">
+          <label for="search-input">Tìm từ</label>
+          <input type="search" id="search-input" placeholder="Nhập từ Đức hoặc nghĩa Việt..." />
+        </div>
+      </section>
+    </div>
+
     <div class="header-right">
       <button type="button" class="sound-toggle-btn hidden" id="btn-replay-intro" title="Xem lại màn hình chào 5 giây">🎬 Intro</button>
       <button type="button" class="sound-toggle-btn hidden" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
@@ -1904,49 +1963,6 @@ kbd {
     </div>
 
     <main class="container">
-      <!-- Thanh bộ lọc -->
-      <section class="controls">
-        <div class="filter-group">
-          <label for="mode-select">Phạm vi học</label>
-          <select id="mode-select">
-            <option value="kapitel">Theo Kapitel</option>
-            <option value="topic">Theo Chủ đề</option>
-            <option value="review">Thẻ cần ôn lại</option>
-          </select>
-        </div>
-
-        <div class="filter-group" id="kapitel-group">
-          <label for="kapitel-select">Kapitel</label>
-          <select id="kapitel-select">
-            <option value="ALL">Tất cả Kapitel</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="topic-select">Chủ đề</label>
-          <select id="topic-select">
-            <option value="ALL">Tất cả chủ đề</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <label for="pos-select">Từ loại (Wortart)</label>
-          <select id="pos-select">
-            <option value="ALL">Tất cả từ loại</option>
-            <option value="Nomen">Danh từ (Nomen)</option>
-            <option value="Verb">Động từ (Verb)</option>
-            <option value="Adj">Tính từ (Adj)</option>
-            <option value="Adv">Trạng từ (Adv)</option>
-            <option value="OTHER">Cụm từ / Khác</option>
-          </select>
-        </div>
-
-        <div class="filter-group search-group">
-          <label for="search-input">Tìm từ</label>
-          <input type="search" id="search-input" placeholder="Nhập từ Đức hoặc nghĩa Việt..." />
-        </div>
-      </section>
-
       <!-- Thanh chuyển đổi chế độ -->
       <div class="view-switcher" role="tablist">
         <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
