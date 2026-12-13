@@ -1988,6 +1988,22 @@ kbd {
   }
 }
 
+  
+/* ================================================================== */
+/* HIỆU ỨNG ĐẠN BẮN TỪ PHÁO LÊN TỪ TIẾNG ĐỨC & RƠI CHẬM HƠN NỮA    */
+/* ================================================================== */
+.meteor-bullet {
+  position: absolute;
+  width: 10px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 45%, #38bdf8 100%);
+  box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.9), 0 0 24px 6px rgba(253, 224, 71, 0.75);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 6;
+}
+
   </style>
 </head>
 <body>
@@ -4438,7 +4454,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v2.2";
+const APP_VERSION = "v2.3";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4542,6 +4558,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 (function setupSpaceVocabMeteorGame() {
   const meteorStage = document.getElementById("meteor-stage");
   const arena = document.getElementById("meteor-arena");
+  const cannonEl = document.getElementById("meteor-cannon");
   const inputEl = document.getElementById("meteor-input");
   const fireBtn = document.getElementById("btn-meteor-fire");
   const speakBtn = document.getElementById("btn-meteor-speak");
@@ -4556,7 +4573,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   let score = 0;
   let streak = 0;
   let lives = 3;
-  let activeWords = []; // Danh sách các từ tiếng Đức đang rơi
+  let activeWords = [];
   let animFrame = null;
   let lastTs = 0;
   let spawnTimer = null;
@@ -4574,6 +4591,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       item.el.remove();
     });
     activeWords = [];
+    arena.querySelectorAll(".meteor-bullet").forEach((b) => b.remove());
   }
 
   function stopLoop() {
@@ -4606,7 +4624,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       spawnTimer = setTimeout(() => {
         spawnTimer = null;
         spawnSingleFallingWord();
-      }, 2200);
+      }, 2600);
     }
   }
 
@@ -4627,9 +4645,9 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
     const lanes = [8, 30, 52, 72];
     const laneX = lanes[roundCounter % lanes.length] + (Math.random() * 5 - 2.5);
-    const startY = 22;
-    // Rơi chậm & đều để người học nhìn và gõ từ tiếng Đức
-    const speed = 10.5 + Math.min(7, streak * 0.35) + Math.random() * 3;
+    const startY = 20;
+    // Rơi chậm hơn nữa để người học thoải mái nhìn và gõ từ
+    const speed = 5.5 + Math.min(4.5, streak * 0.2) + Math.random() * 1.8;
 
     chip.style.left = `${Math.max(4, Math.min(74, laneX))}%`;
     chip.style.top = `${startY}px`;
@@ -4655,10 +4673,54 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     activeWords.push(entry);
 
     if (statusMsg && lives > 0) {
-      statusMsg.textContent = "Gõ đúng từ tiếng Đức đang rơi rồi nhấn Enter để nổ từ và xem nghĩa tiếng Việt (3s)!";
+      statusMsg.textContent = "Gõ đúng từ tiếng Đức đang rơi rồi nhấn Enter để bắn nổ & xem nghĩa tiếng Việt (3s)!";
     }
 
     scheduleNextSpawn();
+  }
+
+  function fireBulletAtWord(entry, onHit) {
+    const arenaRect = arena.getBoundingClientRect();
+    const chipRect = entry.el.getBoundingClientRect();
+    const cannonRect = cannonEl ? cannonEl.getBoundingClientRect() : null;
+
+    const startX = cannonRect
+      ? cannonRect.left + cannonRect.width / 2 - arenaRect.left
+      : arenaRect.width / 2;
+    const startY = cannonRect
+      ? cannonRect.top - arenaRect.top
+      : arenaRect.height - 24;
+
+    const targetX = chipRect.left + chipRect.width / 2 - arenaRect.left;
+    const targetY = chipRect.top + chipRect.height / 2 - arenaRect.top;
+
+    const bullet = document.createElement("div");
+    bullet.className = "meteor-bullet";
+    bullet.style.left = `${startX}px`;
+    bullet.style.top = `${startY}px`;
+
+    const angleDeg = (Math.atan2(targetY - startY, targetX - startX) * 180) / Math.PI + 90;
+    bullet.style.transform = `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+    arena.appendChild(bullet);
+
+    const flightMs = 190;
+    const t0 = performance.now();
+
+    function animateBullet(now) {
+      const p = Math.min(1, (now - t0) / flightMs);
+      const curX = startX + (targetX - startX) * p;
+      const curY = startY + (targetY - startY) * p;
+      bullet.style.left = `${curX}px`;
+      bullet.style.top = `${curY}px`;
+      if (p < 1) {
+        requestAnimationFrame(animateBullet);
+      } else {
+        bullet.remove();
+        onHit();
+      }
+    }
+
+    requestAnimationFrame(animateBullet);
   }
 
   function explodeAndShowVietnamese(entry) {
@@ -4669,7 +4731,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     streak += 1;
     progressMap[entry.card.id] = "known";
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
-    setMood("happy", "😄 Nổ từ chính xác!");
+    setMood("happy", "😄 Đạn bắn trúng!");
     playCorrectSound();
     updateHud();
 
@@ -4688,7 +4750,6 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       : entry.card.word;
     speakGerman(phrase, 1.0);
 
-    // Sau 3 giây hiển thị tiếng Việt thì từ biến mất hẳn
     entry.removeTimeout = setTimeout(() => {
       entry.el.style.opacity = "0";
       setTimeout(() => {
@@ -4698,7 +4759,6 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       }, 220);
     }, 3000);
 
-    // Từ mới phía sau tiếp tục rơi tiếp
     scheduleNextSpawn();
   }
 
@@ -4760,7 +4820,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
     if (matched) {
       inputEl.value = "";
-      explodeAndShowVietnamese(matched);
+      fireBulletAtWord(matched, () => explodeAndShowVietnamese(matched));
     } else {
       streak = 0;
       lives = Math.max(0, lives - 1);
