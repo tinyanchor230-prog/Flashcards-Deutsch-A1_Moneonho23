@@ -1936,6 +1936,58 @@ kbd {
   color: #fde047;
 }
 
+  
+.meteor-target-bubble.hidden-prompt {
+  display: none !important;
+}
+
+.meteor-falling-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 96px;
+  transition: transform 0.14s ease, opacity 0.25s ease;
+}
+
+.meteor-falling-chip .de-label {
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.meteor-falling-chip .vi-reveal {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.15;
+  background: rgba(15, 23, 42, 0.82);
+  color: #fef08a;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.meteor-falling-chip.is-exploding {
+  animation: meteorPopExplode 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes meteorPopExplode {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.95);
+  }
+  45% {
+    transform: scale(1.32);
+    box-shadow: 0 0 28px 10px rgba(250, 204, 21, 0.85);
+  }
+  100% {
+    transform: scale(1.12);
+    box-shadow: 0 0 8px 2px rgba(250, 204, 21, 0.25);
+  }
+}
+
   </style>
 </head>
 <body>
@@ -2613,7 +2665,7 @@ kbd {
 
           <div class="meteor-arena" id="meteor-arena">
             <div class="meteor-planet" aria-hidden="true"></div>
-            <div class="meteor-target-bubble" id="meteor-target-bubble">Nhấn "Bắt đầu" hoặc gõ từ Đức đúng với nghĩa này</div>
+            <div class="meteor-target-bubble hidden-prompt" id="meteor-target-bubble"></div>
             <div class="meteor-cannon" id="meteor-cannon">🛸 Bắn bằng cách bấm thẻ rơi hoặc gõ &amp; nhấn Enter</div>
           </div>
 
@@ -4386,7 +4438,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v2.1";
+const APP_VERSION = "v2.2";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4490,7 +4542,6 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 (function setupSpaceVocabMeteorGame() {
   const meteorStage = document.getElementById("meteor-stage");
   const arena = document.getElementById("meteor-arena");
-  const targetBubble = document.getElementById("meteor-target-bubble");
   const inputEl = document.getElementById("meteor-input");
   const fireBtn = document.getElementById("btn-meteor-fire");
   const speakBtn = document.getElementById("btn-meteor-speak");
@@ -4505,7 +4556,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   let score = 0;
   let streak = 0;
   let lives = 3;
-  let activeWords = []; // Danh sách các từ đang rơi liên tục trên màn hình
+  let activeWords = []; // Danh sách các từ tiếng Đức đang rơi
   let animFrame = null;
   let lastTs = 0;
   let spawnTimer = null;
@@ -4518,7 +4569,10 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   }
 
   function clearFallingChips() {
-    activeWords.forEach((item) => item.el.remove());
+    activeWords.forEach((item) => {
+      if (item.removeTimeout) clearTimeout(item.removeTimeout);
+      item.el.remove();
+    });
     activeWords = [];
   }
 
@@ -4535,30 +4589,24 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   }
 
   function getPool() {
-    if (typeof filteredCards !== "undefined" && filteredCards.length >= 2) {
+    if (typeof filteredCards !== "undefined" && filteredCards.length >= 1) {
       return filteredCards;
     }
     return typeof allCards !== "undefined" ? allCards : [];
   }
 
-  function refreshTargetPrompt() {
-    if (!targetBubble) return;
-    if (lives <= 0) {
-      targetBubble.textContent = `🏁 Hết mạng! Tổng điểm của bạn: ${score}`;
-      return;
+  function scheduleNextSpawn() {
+    if (spawnTimer) {
+      clearTimeout(spawnTimer);
+      spawnTimer = null;
     }
-    if (!activeWords.length) {
-      targetBubble.textContent = "Đang thả các từ tiếp theo...";
-      return;
-    }
-    // Ưu tiên từ mục tiêu đang ở vị trí thấp nhất hoặc từ đầu tiên đang rơi
-    const sorted = [...activeWords].sort((a, b) => b.y - a.y);
-    const lead = sorted[0]?.card;
-    if (lead) {
-      targetBubble.textContent = `🇻🇳 ${lead.meaning}`;
-      if (statusMsg) {
-        statusMsg.textContent = `Có ${activeWords.length} từ đang rơi — Bấm đúng từ tiếng Đức của "${lead.meaning}" (hoặc gõ từ bất kỳ đang rơi)`;
-      }
+    if (currentView !== "meteor" || lives <= 0) return;
+    const fallingCount = activeWords.filter((w) => !w.exploded).length;
+    if (fallingCount < 4) {
+      spawnTimer = setTimeout(() => {
+        spawnTimer = null;
+        spawnSingleFallingWord();
+      }, 2200);
     }
   }
 
@@ -4567,7 +4615,6 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     const pool = getPool();
     if (!pool.length) return;
 
-    // Chọn từ chưa xuất hiện trùng trên màn hình nếu có thể
     const currentIds = new Set(activeWords.map((w) => w.card.id));
     const candidates = pool.filter((c) => !currentIds.has(c.id));
     const source = candidates.length ? candidates : pool;
@@ -4576,16 +4623,15 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = `meteor-falling-chip c-${roundCounter % 4}`;
-    chip.textContent = getFullGerman(cardItem);
+    chip.innerHTML = `<span class="de-label">${getFullGerman(cardItem)}</span>`;
 
-    // Chia làn ngang tránh đè nhau
     const lanes = [8, 30, 52, 72];
     const laneX = lanes[roundCounter % lanes.length] + (Math.random() * 5 - 2.5);
-    const startY = 66;
-    // Rơi chậm & đều để người học kịp nhìn và chọn
-    const speed = 11 + Math.min(8, streak * 0.4) + Math.random() * 3.5;
+    const startY = 22;
+    // Rơi chậm & đều để người học nhìn và gõ từ tiếng Đức
+    const speed = 10.5 + Math.min(7, streak * 0.35) + Math.random() * 3;
 
-    chip.style.left = `${Math.max(4, Math.min(76, laneX))}%`;
+    chip.style.left = `${Math.max(4, Math.min(74, laneX))}%`;
     chip.style.top = `${startY}px`;
 
     const entry = {
@@ -4593,79 +4639,67 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       card: cardItem,
       el: chip,
       y: startY,
-      speed
+      speed,
+      exploded: false,
+      removeTimeout: null
     };
 
     chip.addEventListener("click", () => {
-      handleSelectFallingWord(entry);
+      if (inputEl && !inputEl.disabled) {
+        inputEl.value = getFullGerman(cardItem);
+        inputEl.focus();
+      }
     });
 
     arena.appendChild(chip);
     activeWords.push(entry);
-    refreshTargetPrompt();
 
-    // Lên lịch thả từ mới tiếp theo liên tục sau mỗi ~2.1 giây (tối đa 5 từ cùng lúc)
-    if (activeWords.length < 5) {
-      spawnTimer = setTimeout(spawnSingleFallingWord, 2100);
+    if (statusMsg && lives > 0) {
+      statusMsg.textContent = "Gõ đúng từ tiếng Đức đang rơi rồi nhấn Enter để nổ từ và xem nghĩa tiếng Việt (3s)!";
     }
+
+    scheduleNextSpawn();
   }
 
-  function removeEntry(entry) {
-    entry.el.remove();
-    activeWords = activeWords.filter((item) => item.id !== entry.id);
-    // Nếu số từ đang rơi ít hơn 3 thì thả thêm từ mới ngay để dòng từ rơi liên tục
-    if (currentView === "meteor" && lives > 0 && activeWords.length < 3 && !spawnTimer) {
-      spawnTimer = setTimeout(spawnSingleFallingWord, 950);
-    }
-    refreshTargetPrompt();
-  }
+  function explodeAndShowVietnamese(entry) {
+    if (entry.exploded) return;
+    entry.exploded = true;
 
-  function handleSelectFallingWord(entry) {
-    if (currentView !== "meteor" || lives <= 0) return;
-
-    const sorted = [...activeWords].sort((a, b) => b.y - a.y);
-    const leadEntry = sorted[0];
-
-    // Cho phép chọn đúng từ mục tiêu đang ưu tiên (hoặc từ bất kỳ đang rơi)
-    if (!leadEntry || entry.id === leadEntry.id || activeWords.length === 1) {
-      score += 10 + streak * 2;
-      streak += 1;
-      progressMap[entry.card.id] = "known";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
-      setMood("happy", "😄 Chọn đúng từ!");
-      playCorrectSound();
-
-      if (statusMsg) {
-        statusMsg.textContent = `🎯 Chính xác! ${getFullGerman(entry.card)} = ${entry.card.meaning} — Từ mới đang rơi tiếp...`;
-      }
-
-      const phrase = entry.card.article
-        ? `${entry.card.article.split("/")[0]} ${entry.card.word}`
-        : entry.card.word;
-      speakGerman(phrase, 1.0);
-
-      removeEntry(entry);
-      if (activeWords.length < 4 && !spawnTimer) {
-        spawnTimer = setTimeout(spawnSingleFallingWord, 800);
-      }
-    } else {
-      // Người chơi bấm nhầm từ khác khi đang có từ mục tiêu khác
-      streak = 0;
-      lives = Math.max(0, lives - 1);
-      progressMap[leadEntry.card.id] = "again";
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
-      setMood("minor", "😋 Chưa đúng từ mục tiêu!");
-      playHeadShakeSound(false);
-      if (statusMsg) {
-        statusMsg.textContent = `❌ Bạn chọn "${getFullGerman(entry.card)}" — Nghĩa hiện tại là "${leadEntry.card.meaning}"`;
-      }
-      updateHud();
-      if (lives <= 0) {
-        stopLoop();
-        refreshTargetPrompt();
-      }
-    }
+    score += 10 + streak * 2;
+    streak += 1;
+    progressMap[entry.card.id] = "known";
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+    setMood("happy", "😄 Nổ từ chính xác!");
+    playCorrectSound();
     updateHud();
+
+    entry.el.classList.add("is-exploding");
+    const viSpan = document.createElement("span");
+    viSpan.className = "vi-reveal";
+    viSpan.textContent = entry.card.meaning;
+    entry.el.appendChild(viSpan);
+
+    if (statusMsg) {
+      statusMsg.textContent = `💥 ${getFullGerman(entry.card)} → ${entry.card.meaning} (hiện 3s rồi biến mất)`;
+    }
+
+    const phrase = entry.card.article
+      ? `${entry.card.article.split("/")[0]} ${entry.card.word}`
+      : entry.card.word;
+    speakGerman(phrase, 1.0);
+
+    // Sau 3 giây hiển thị tiếng Việt thì từ biến mất hẳn
+    entry.removeTimeout = setTimeout(() => {
+      entry.el.style.opacity = "0";
+      setTimeout(() => {
+        entry.el.remove();
+        activeWords = activeWords.filter((item) => item.id !== entry.id);
+        scheduleNextSpawn();
+      }, 220);
+    }, 3000);
+
+    // Từ mới phía sau tiếp tục rơi tiếp
+    scheduleNextSpawn();
   }
 
   function stepFalling(now) {
@@ -4677,9 +4711,10 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     const missedEntries = [];
 
     for (const item of activeWords) {
+      if (item.exploded) continue;
       item.y += item.speed * dt;
       item.el.style.top = `${item.y}px`;
-      if (item.y >= arenaHeight - 42) {
+      if (item.y >= arenaHeight - 44) {
         missedEntries.push(item);
       }
     }
@@ -4689,7 +4724,8 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
         streak = 0;
         lives = Math.max(0, lives - 1);
         progressMap[m.card.id] = "again";
-        removeEntry(m);
+        m.el.remove();
+        activeWords = activeWords.filter((item) => item.id !== m.id);
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
       setMood("angry", "😠 Có từ rơi xuống đáy!");
@@ -4698,13 +4734,15 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
       if (lives <= 0) {
         stopLoop();
-        refreshTargetPrompt();
-        if (statusMsg) statusMsg.textContent = "Bấm '↻ Ván mới' để chơi lại nhé!";
+        if (statusMsg) {
+          statusMsg.textContent = `🏁 Hết mạng! Tổng điểm: ${score} — Bấm '↻ Ván mới' để chơi lại.`;
+        }
+        if (inputEl) inputEl.disabled = true;
         return;
       }
+      scheduleNextSpawn();
     }
 
-    refreshTargetPrompt();
     animFrame = requestAnimationFrame(stepFalling);
   }
 
@@ -4714,6 +4752,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     if (!typed) return;
 
     const matched = activeWords.find((item) => {
+      if (item.exploded) return false;
       const accepted = getAcceptedAnswers(item.card).map((a) => a.toLowerCase());
       const wordOnly = normalizeSpaces(item.card.word).toLowerCase();
       return accepted.includes(typed) || (!item.card.article && typed === wordOnly);
@@ -4721,19 +4760,22 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
     if (matched) {
       inputEl.value = "";
-      handleSelectFallingWord(matched);
+      explodeAndShowVietnamese(matched);
     } else {
       streak = 0;
       lives = Math.max(0, lives - 1);
       setMood("minor", "😋 Chưa khớp từ đang rơi!");
       playHeadShakeSound(false);
       if (statusMsg) {
-        statusMsg.textContent = `❌ Không khớp từ nào đang rơi với "${inputEl.value.trim()}"`;
+        statusMsg.textContent = `❌ Chưa khớp từ nào đang rơi với "${inputEl.value.trim()}"`;
       }
       updateHud();
       if (lives <= 0) {
         stopLoop();
-        refreshTargetPrompt();
+        if (statusMsg) {
+          statusMsg.textContent = `🏁 Hết mạng! Tổng điểm: ${score} — Bấm '↻ Ván mới' để chơi lại.`;
+        }
+        if (inputEl) inputEl.disabled = true;
       }
     }
   }
@@ -4744,7 +4786,11 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     score = 0;
     streak = 0;
     lives = 3;
-    if (inputEl) inputEl.disabled = false;
+    if (inputEl) {
+      inputEl.disabled = false;
+      inputEl.value = "";
+      inputEl.focus();
+    }
     updateHud();
     spawnSingleFallingWord();
     lastTs = performance.now();
@@ -4796,8 +4842,8 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   }
   if (speakBtn) {
     speakBtn.addEventListener("click", () => {
-      const sorted = [...activeWords].sort((a, b) => b.y - a.y);
-      const cur = sorted[0]?.card;
+      const fallingOnly = activeWords.filter((w) => !w.exploded).sort((a, b) => b.y - a.y);
+      const cur = fallingOnly[0]?.card;
       if (!cur) return;
       const phrase = cur.article
         ? `${cur.article.split("/")[0]} ${cur.word}`
