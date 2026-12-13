@@ -1628,116 +1628,39 @@ kbd {
   box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
 }
 
-/* Chế độ Điện thoại (hoặc tự động khi màn hình hẹp <= 640px) */
-.workspace-wrapper.device-phone .container,
-.workspace-wrapper.device-auto-phone .container {
-  max-width: 440px;
-  margin: 10px auto 16px;
-  padding: 0 10px 28px;
-}
-
-.workspace-wrapper.device-phone .mood-bg-layer svg,
-.workspace-wrapper.device-auto-phone .mood-bg-layer svg {
-  transform: scale(0.76);
-  transform-origin: center center;
-}
-
-.workspace-wrapper.device-phone .flashcard,
-.workspace-wrapper.device-phone .flashcard-inner,
-.workspace-wrapper.device-auto-phone .flashcard,
-.workspace-wrapper.device-auto-phone .flashcard-inner {
-  min-height: 330px;
-}
-
-.workspace-wrapper.device-phone .back-content,
-.workspace-wrapper.device-auto-phone .back-content {
-  flex-direction: column;
-  gap: 12px;
-}
-
-.workspace-wrapper.device-phone .image-box,
-.workspace-wrapper.device-auto-phone .image-box {
+/* Khi thu nhỏ màn hình: thẻ học co nhỏ lại, giữ trọn vẹn 2 mắt nền ở hai bên */
+.workspace-wrapper .mood-bg-layer svg {
   width: 100%;
+  height: 100%;
+  transform: none;
+  transition: transform 0.25s ease;
 }
 
-.workspace-wrapper.device-phone .image-box img,
-.workspace-wrapper.device-auto-phone .image-box img {
-  height: 130px;
+.workspace-wrapper .container {
+  transform-origin: top center;
+  transition: transform 0.22s ease, max-width 0.22s ease, padding 0.22s ease;
 }
 
-.workspace-wrapper.device-phone .quiz-options,
-.workspace-wrapper.device-auto-phone .quiz-options {
-  grid-template-columns: 1fr;
-}
-
-.workspace-wrapper.device-phone .input-row,
-.workspace-wrapper.device-auto-phone .input-row {
-  flex-direction: column;
-}
-
-/* Chế độ iPad / Tablet (hoặc tự động khi màn hình 641px..1024px) */
-.workspace-wrapper.device-ipad .container,
-.workspace-wrapper.device-auto-tablet .container {
-  max-width: 640px;
-  margin: 14px auto 20px;
-  padding: 0 14px 34px;
-}
-
-.workspace-wrapper.device-ipad .mood-bg-layer svg,
-.workspace-wrapper.device-auto-tablet .mood-bg-layer svg {
-  transform: scale(0.88);
-  transform-origin: center center;
-}
-
-.workspace-wrapper.device-ipad .flashcard,
-.workspace-wrapper.device-ipad .flashcard-inner,
-.workspace-wrapper.device-auto-tablet .flashcard,
-.workspace-wrapper.device-auto-tablet .flashcard-inner {
-  min-height: 350px;
-}
-
-/* Chế độ Máy tính (PC) */
-.workspace-wrapper.device-desktop .container {
-  max-width: 760px;
-  margin: 18px auto 24px;
-  padding: 0 18px 40px;
-}
-
-.workspace-wrapper.device-desktop .mood-bg-layer svg {
-  transform: scale(1);
-}
-
-.workspace-wrapper.device-desktop .back-content {
-  flex-direction: row;
-}
-
-.workspace-wrapper.device-desktop .quiz-options {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-/* Màn hình Intro thích ứng theo từng chế độ thiết bị */
-.intro-overlay.device-phone .intro-scene-svg svg,
-.intro-overlay.device-auto-phone .intro-scene-svg svg {
-  transform: scale(0.68);
-  transform-origin: center center;
-}
-
-.intro-overlay.device-ipad .intro-scene-svg svg,
-.intro-overlay.device-auto-tablet .intro-scene-svg svg {
-  transform: scale(0.85);
-  transform-origin: center center;
-}
-
-@media (max-width: 1024px) {
-  .topbar .controls {
-    flex-wrap: wrap;
-  }
-  .mood-bg-layer svg {
-    transform: scale(0.86);
-    transform-origin: center center;
+/* Màn hình vừa / hẹp (<= 1180px): co nhỏ vùng thẻ học vào giữa để không che mất 2 mắt */
+@media (max-width: 1180px) {
+  .workspace-wrapper .container {
+    max-width: 580px;
+    transform: scale(0.9);
+    margin: 12px auto 16px;
   }
 }
 
+/* Màn hình nhỏ hơn (<= 860px): tiếp tục co nhỏ thẻ học để lộ rõ 2 mắt hai bên */
+@media (max-width: 860px) {
+  .workspace-wrapper .container {
+    max-width: 460px;
+    transform: scale(0.78);
+    margin: 8px auto 12px;
+    padding: 0 10px 24px;
+  }
+}
+
+/* Màn hình rất nhỏ (<= 640px): co nhỏ thẻ học gọn gàng, vẫn giữ 2 mắt không bị cắt mép */
 @media (max-width: 640px) {
   .topbar {
     padding: 8px 12px;
@@ -1760,12 +1683,34 @@ kbd {
     min-width: 100%;
     flex: 1 1 100%;
   }
-  .mood-bg-layer svg {
+  .workspace-wrapper .container {
+    max-width: 390px;
     transform: scale(0.72);
-    transform-origin: center center;
+    margin: 6px auto 10px;
+    padding: 0 8px 20px;
+  }
+  .flashcard, .flashcard-inner {
+    min-height: 360px;
+  }
+  .back-content {
+    flex-direction: column;
+  }
+  .image-box {
+    width: 100%;
+  }
+  .image-box img {
+    height: 140px;
+  }
+  .input-row {
+    flex-direction: column;
+  }
+  .btn-check {
+    padding: 12px;
+  }
+  .quiz-options {
+    grid-template-columns: 1fr;
   }
 }
-
   </style>
 </head>
 <body>
@@ -4177,7 +4122,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.7";
+const APP_VERSION = "v1.8";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4207,43 +4152,23 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 })();
 
 
-(function setupAutoDeviceDetection() {
-  const workspace = document.getElementById("workspace-wrapper");
-  const introOverlay = document.getElementById("intro-overlay");
-  if (!workspace) return;
+(function setupResponsiveCardScaling() {
+  const container = document.querySelector(".workspace-wrapper .container");
+  if (!container) return;
 
-  const modeClasses = [
-    "device-auto",
-    "device-auto-phone",
-    "device-auto-tablet",
-    "device-phone",
-    "device-ipad",
-    "device-desktop"
-  ];
-
-  function detectDeviceBucket() {
-    const w = Math.min(window.innerWidth || 1280, document.documentElement.clientWidth || 1280);
-    const ua = navigator.userAgent || "";
-    const isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
-    const isPhoneUA = /Android.*Mobile|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-
-    if (isPhoneUA || w <= 640) return "device-auto-phone";
-    if (isIPad || w <= 1024) return "device-auto-tablet";
-    return "device-desktop";
+  function updateCardScale() {
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    let scale = 1;
+    if (vw < 1180) {
+      scale = Math.max(0.56, Math.min(1, (vw - 120) / 860));
+    }
+    container.style.transform = scale < 0.999 ? `scale(${scale.toFixed(3)})` : "";
+    container.style.transformOrigin = "top center";
   }
 
-  function applyAutoLayout() {
-    const bucket = detectDeviceBucket();
-    workspace.classList.remove(...modeClasses);
-    if (introOverlay) introOverlay.classList.remove(...modeClasses);
-
-    workspace.classList.add("device-auto", bucket);
-    if (introOverlay) introOverlay.classList.add("device-auto", bucket);
-  }
-
-  window.addEventListener("resize", applyAutoLayout, { passive: true });
-  window.addEventListener("orientationchange", applyAutoLayout, { passive: true });
-  applyAutoLayout();
+  window.addEventListener("resize", updateCardScale, { passive: true });
+  window.addEventListener("orientationchange", updateCardScale, { passive: true });
+  updateCardScale();
 })();
 
 init();
