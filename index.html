@@ -277,7 +277,7 @@ body {
   padding: 14px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
 }
 
@@ -1637,19 +1637,6 @@ kbd {
     </div>
 
     <main class="container">
-      <!-- Thanh chuyển đổi chế độ -->
-      <div class="view-switcher" role="tablist">
-        <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
-          🃏 Chế độ Lật thẻ
-        </button>
-        <button class="tab-btn" id="tab-typing" data-view="typing">
-          ⌨️ Mặt Gõ kiểm tra
-        </button>
-        <button class="tab-btn" id="tab-quiz" data-view="quiz">
-          🎯 Trắc nghiệm ngay
-        </button>
-      </div>
-
       <!-- Thanh bộ lọc -->
       <section class="controls">
         <div class="filter-group">
@@ -1692,6 +1679,20 @@ kbd {
           <input type="search" id="search-input" placeholder="Nhập từ Đức hoặc nghĩa Việt..." />
         </div>
       </section>
+
+      <!-- Thanh chuyển đổi chế độ -->
+      <div class="view-switcher" role="tablist">
+        <button class="tab-btn active" id="tab-flashcard" data-view="flashcard">
+          🃏 Chế độ Lật thẻ
+        </button>
+        <button class="tab-btn" id="tab-typing" data-view="typing">
+          ⌨️ Mặt Gõ kiểm tra
+        </button>
+        <button class="tab-btn" id="tab-quiz" data-view="quiz">
+          🎯 Trắc nghiệm ngay
+        </button>
+      </div>
+
 
       <!-- Thanh tiến độ & bộ đếm 5 từ -->
       <div class="progress-wrapper">
