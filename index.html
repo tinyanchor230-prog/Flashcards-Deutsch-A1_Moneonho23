@@ -1590,6 +1590,182 @@ kbd {
   padding: 6px 10px;
 }
 
+  
+/* ================================================================== */
+/* CHẾ ĐỘ TÙY CHỈNH THEO THIẾT BỊ (TỰ ĐỘNG / ĐIỆN THOẠI / IPAD / PC) */
+/* ================================================================== */
+.device-switcher-wrap {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.device-mode-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.device-mode-btn:hover {
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.device-mode-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.25);
+}
+
+/* Chế độ Điện thoại (hoặc tự động khi màn hình hẹp <= 640px) */
+.workspace-wrapper.device-phone .container,
+.workspace-wrapper.device-auto-phone .container {
+  max-width: 440px;
+  margin: 10px auto 16px;
+  padding: 0 10px 28px;
+}
+
+.workspace-wrapper.device-phone .mood-bg-layer svg,
+.workspace-wrapper.device-auto-phone .mood-bg-layer svg {
+  transform: scale(0.76);
+  transform-origin: center center;
+}
+
+.workspace-wrapper.device-phone .flashcard,
+.workspace-wrapper.device-phone .flashcard-inner,
+.workspace-wrapper.device-auto-phone .flashcard,
+.workspace-wrapper.device-auto-phone .flashcard-inner {
+  min-height: 330px;
+}
+
+.workspace-wrapper.device-phone .back-content,
+.workspace-wrapper.device-auto-phone .back-content {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.workspace-wrapper.device-phone .image-box,
+.workspace-wrapper.device-auto-phone .image-box {
+  width: 100%;
+}
+
+.workspace-wrapper.device-phone .image-box img,
+.workspace-wrapper.device-auto-phone .image-box img {
+  height: 130px;
+}
+
+.workspace-wrapper.device-phone .quiz-options,
+.workspace-wrapper.device-auto-phone .quiz-options {
+  grid-template-columns: 1fr;
+}
+
+.workspace-wrapper.device-phone .input-row,
+.workspace-wrapper.device-auto-phone .input-row {
+  flex-direction: column;
+}
+
+/* Chế độ iPad / Tablet (hoặc tự động khi màn hình 641px..1024px) */
+.workspace-wrapper.device-ipad .container,
+.workspace-wrapper.device-auto-tablet .container {
+  max-width: 640px;
+  margin: 14px auto 20px;
+  padding: 0 14px 34px;
+}
+
+.workspace-wrapper.device-ipad .mood-bg-layer svg,
+.workspace-wrapper.device-auto-tablet .mood-bg-layer svg {
+  transform: scale(0.88);
+  transform-origin: center center;
+}
+
+.workspace-wrapper.device-ipad .flashcard,
+.workspace-wrapper.device-ipad .flashcard-inner,
+.workspace-wrapper.device-auto-tablet .flashcard,
+.workspace-wrapper.device-auto-tablet .flashcard-inner {
+  min-height: 350px;
+}
+
+/* Chế độ Máy tính (PC) */
+.workspace-wrapper.device-desktop .container {
+  max-width: 760px;
+  margin: 18px auto 24px;
+  padding: 0 18px 40px;
+}
+
+.workspace-wrapper.device-desktop .mood-bg-layer svg {
+  transform: scale(1);
+}
+
+.workspace-wrapper.device-desktop .back-content {
+  flex-direction: row;
+}
+
+.workspace-wrapper.device-desktop .quiz-options {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Màn hình Intro thích ứng theo từng chế độ thiết bị */
+.intro-overlay.device-phone .intro-scene-svg svg,
+.intro-overlay.device-auto-phone .intro-scene-svg svg {
+  transform: scale(0.68);
+  transform-origin: center center;
+}
+
+.intro-overlay.device-ipad .intro-scene-svg svg,
+.intro-overlay.device-auto-tablet .intro-scene-svg svg {
+  transform: scale(0.85);
+  transform-origin: center center;
+}
+
+@media (max-width: 1024px) {
+  .topbar .controls {
+    flex-wrap: wrap;
+  }
+  .mood-bg-layer svg {
+    transform: scale(0.86);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .topbar-filters {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .topbar .controls {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .topbar .filter-group {
+    min-width: calc(50% - 4px);
+    flex: 1 1 calc(50% - 4px);
+  }
+  .topbar .filter-group.search-group {
+    min-width: 100%;
+    flex: 1 1 100%;
+  }
+  .mood-bg-layer svg {
+    transform: scale(0.72);
+    transform-origin: center center;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1920,6 +2096,13 @@ kbd {
       <button type="button" class="sound-toggle-btn hidden" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
         👏😆 Âm thanh: Vỗ tay &amp; Cười
       </button>
+
+      <div class="device-switcher-wrap" id="device-switcher-wrap" title="Tùy chỉnh giao diện theo thiết bị đang dùng">
+        <button type="button" class="device-mode-btn active" data-device="auto">✨ Tự động</button>
+        <button type="button" class="device-mode-btn" data-device="phone">📱 Điện thoại</button>
+        <button type="button" class="device-mode-btn" data-device="ipad">📟 iPad</button>
+        <button type="button" class="device-mode-btn" data-device="desktop">💻 Máy tính</button>
+      </div>
 
       <div class="user-account-bar" id="user-account-bar">
         <span id="user-badge-text">👤 Khách (chưa đăng nhập)</span>
@@ -3994,7 +4177,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.1";
+const APP_VERSION = "v1.6";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4021,6 +4204,68 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       setOpen(false);
     }
   });
+})();
+
+
+(function setupDeviceLayoutMode() {
+  const DEVICE_PREF_KEY = "deutsch_flashcards_device_mode_v1";
+  const switcher = document.getElementById("device-switcher-wrap");
+  const workspace = document.getElementById("workspace-wrapper");
+  const introOverlay = document.getElementById("intro-overlay");
+  if (!switcher || !workspace) return;
+
+  const buttons = Array.from(switcher.querySelectorAll(".device-mode-btn"));
+  const modeClasses = [
+    "device-auto",
+    "device-auto-phone",
+    "device-auto-tablet",
+    "device-phone",
+    "device-ipad",
+    "device-desktop"
+  ];
+
+  function getAutoBucketClass() {
+    const w = window.innerWidth || 1280;
+    if (w <= 640) return "device-auto-phone";
+    if (w <= 1024) return "device-auto-tablet";
+    return "device-desktop";
+  }
+
+  function applyDeviceMode(mode) {
+    localStorage.setItem(DEVICE_PREF_KEY, mode);
+    buttons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.device === mode);
+    });
+
+    workspace.classList.remove(...modeClasses);
+    if (introOverlay) introOverlay.classList.remove(...modeClasses);
+
+    if (mode === "auto") {
+      const bucket = getAutoBucketClass();
+      workspace.classList.add("device-auto", bucket);
+      if (introOverlay) introOverlay.classList.add("device-auto", bucket);
+    } else {
+      const cls = `device-${mode}`;
+      workspace.classList.add(cls);
+      if (introOverlay) introOverlay.classList.add(cls);
+    }
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyDeviceMode(btn.dataset.device || "auto");
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    const saved = localStorage.getItem(DEVICE_PREF_KEY) || "auto";
+    if (saved === "auto") {
+      applyDeviceMode("auto");
+    }
+  }, { passive: true });
+
+  const initialMode = localStorage.getItem(DEVICE_PREF_KEY) || "auto";
+  applyDeviceMode(initialMode);
 })();
 
 init();
