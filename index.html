@@ -1773,6 +1773,169 @@ kbd {
   }
 }
 
+  
+/* ================================================================== */
+/* MINI-GAME BẮN TỪ VỰNG KHÔNG GIAN (PHONG CÁCH TỪ RƠI & GÕ ĐÁP ÁN)   */
+/* ================================================================== */
+.meteor-stage {
+  margin-bottom: 18px;
+}
+
+.meteor-card {
+  background: radial-gradient(circle at 78% 18%, #1e3a8a 0%, #0f172a 58%, #070b17 100%);
+  border-radius: 20px;
+  border: 2px solid #334155;
+  box-shadow: var(--shadow);
+  padding: 18px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.meteor-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.meteor-stat {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #e2e8f0;
+}
+
+.meteor-arena {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(148, 163, 184, 0.25);
+  background:
+    radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(2px 2px at 64% 16%, rgba(255,255,255,0.75), transparent),
+    radial-gradient(1.5px 1.5px at 82% 52%, rgba(255,255,255,0.65), transparent),
+    radial-gradient(1.5px 1.5px at 28% 72%, rgba(255,255,255,0.6), transparent),
+    linear-gradient(180deg, #090d1e 0%, #111b3d 75%, #1e293b 100%);
+  overflow: hidden;
+}
+
+.meteor-planet {
+  position: absolute;
+  top: 16px;
+  right: 22px;
+  width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fb923c, #ea580c);
+  box-shadow: 0 0 22px rgba(251, 146, 60, 0.45);
+  pointer-events: none;
+}
+
+.meteor-planet::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -10px;
+  width: 76px;
+  height: 12px;
+  border: 2.5px solid rgba(253, 186, 116, 0.65);
+  border-radius: 50%;
+  transform: rotate(-16deg);
+}
+
+.meteor-cannon {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.35);
+  border: 1.5px solid #60a5fa;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #dbeafe;
+  pointer-events: none;
+}
+
+.meteor-target-bubble {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  padding: 8px 18px;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 4;
+  text-align: center;
+  max-width: 90%;
+}
+
+.meteor-falling-chip {
+  position: absolute;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, opacity 0.2s ease;
+  user-select: none;
+  z-index: 3;
+}
+
+.meteor-falling-chip:hover {
+  transform: scale(1.06);
+}
+
+.meteor-falling-chip.c-0 { background: #ec4899; color: #fff; }
+.meteor-falling-chip.c-1 { background: #ef4444; color: #fff; }
+.meteor-falling-chip.c-2 { background: #f59e0b; color: #0f172a; }
+.meteor-falling-chip.c-3 { background: #10b981; color: #052e16; }
+
+.meteor-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.meteor-input {
+  flex: 1 1 220px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 2px solid #475569;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.meteor-input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+}
+
+.meteor-status-msg {
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-height: 22px;
+  color: #fde047;
+}
+
   </style>
 </head>
 <body>
@@ -2243,6 +2406,9 @@ kbd {
         <button class="tab-btn" id="tab-quiz" data-view="quiz">
           🎯 Trắc nghiệm ngay
         </button>
+        <button class="tab-btn" id="tab-meteor" data-view="meteor">
+          🚀 Bắn từ vựng
+        </button>
       </div>
 
 
@@ -2430,6 +2596,42 @@ kbd {
             <button type="button" class="btn-helper" id="btn-quiz-skip">Bỏ qua thẻ này</button>
             <button type="button" class="btn-check hidden" id="btn-quiz-continue">Tiếp tục học →</button>
           </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- KHU VỰC 4: MINI-GAME BẮN TỪ VỰNG KHÔNG GIAN (CHỌN HOẶC GÕ ĐÁP ÁN)  -->
+      <!-- ================================================================== -->
+      <section class="meteor-stage hidden" id="meteor-stage">
+        <div class="meteor-card" id="meteor-card">
+          <div class="meteor-hud">
+            <span class="meteor-stat" id="meteor-score">⭐ Điểm: 0</span>
+            <span class="meteor-stat" id="meteor-streak">🔥 Chuỗi đúng: 0</span>
+            <span class="meteor-stat" id="meteor-lives">❤️ Mạng: 3</span>
+            <button type="button" class="btn-mini-audio" id="btn-meteor-restart">↻ Ván mới</button>
+          </div>
+
+          <div class="meteor-arena" id="meteor-arena">
+            <div class="meteor-planet" aria-hidden="true"></div>
+            <div class="meteor-target-bubble" id="meteor-target-bubble">Nhấn "Bắt đầu" hoặc gõ từ Đức đúng với nghĩa này</div>
+            <div class="meteor-cannon" id="meteor-cannon">🛸 Bắn bằng cách bấm thẻ rơi hoặc gõ &amp; nhấn Enter</div>
+          </div>
+
+          <div class="meteor-controls-row">
+            <input
+              type="text"
+              class="meteor-input"
+              id="meteor-input"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Gõ từ tiếng Đức (VD: der Name, gehen...) rồi nhấn Enter..."
+            />
+            <button type="button" class="btn-check" id="btn-meteor-fire">Bắn 🚀</button>
+            <button type="button" class="btn-helper" id="btn-meteor-speak">🔊 Nghe từ</button>
+          </div>
+
+          <div class="meteor-status-msg" id="meteor-status-msg"></div>
         </div>
       </section>
 
@@ -4184,7 +4386,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.9";
+const APP_VERSION = "v2.0";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4282,6 +4484,262 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   }
 
   setInterval(triggerOccasionalTwitch, 3200);
+})();
+
+
+(function setupSpaceVocabMeteorGame() {
+  const meteorStage = document.getElementById("meteor-stage");
+  const arena = document.getElementById("meteor-arena");
+  const targetBubble = document.getElementById("meteor-target-bubble");
+  const inputEl = document.getElementById("meteor-input");
+  const fireBtn = document.getElementById("btn-meteor-fire");
+  const speakBtn = document.getElementById("btn-meteor-speak");
+  const restartBtn = document.getElementById("btn-meteor-restart");
+  const scoreEl = document.getElementById("meteor-score");
+  const streakEl = document.getElementById("meteor-streak");
+  const livesEl = document.getElementById("meteor-lives");
+  const statusMsg = document.getElementById("meteor-status-msg");
+
+  if (!meteorStage || !arena) return;
+
+  let score = 0;
+  let streak = 0;
+  let lives = 3;
+  let currentTarget = null;
+  let fallingChips = [];
+  let animFrame = null;
+  let lastTs = 0;
+  let roundLocked = false;
+
+  function updateHud() {
+    if (scoreEl) scoreEl.textContent = `⭐ Điểm: ${score}`;
+    if (streakEl) streakEl.textContent = `🔥 Chuỗi đúng: ${streak}`;
+    if (livesEl) livesEl.textContent = `❤️ Mạng: ${"❤️".repeat(Math.max(0, lives)) || "0"}`;
+  }
+
+  function clearFallingChips() {
+    fallingChips.forEach((item) => item.el.remove());
+    fallingChips = [];
+  }
+
+  function stopLoop() {
+    if (animFrame) {
+      cancelAnimationFrame(animFrame);
+      animFrame = null;
+    }
+    lastTs = 0;
+  }
+
+  function spawnMeteorRound() {
+    clearFallingChips();
+    roundLocked = false;
+    if (inputEl) {
+      inputEl.value = "";
+      inputEl.disabled = false;
+      inputEl.focus();
+    }
+
+    const pool = (typeof filteredCards !== "undefined" && filteredCards.length >= 4)
+      ? filteredCards
+      : (typeof allCards !== "undefined" ? allCards : []);
+
+    if (!pool.length) {
+      targetBubble.textContent = "Đang tải dữ liệu từ vựng...";
+      return;
+    }
+
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    currentTarget = target;
+    targetBubble.textContent = `🇻🇳 ${target.meaning}`;
+    if (statusMsg) {
+      statusMsg.textContent = target.wortart === "Nomen"
+        ? "Gợi ý: Danh từ kèm mạo từ (der / die / das)"
+        : `Từ loại: ${target.wortart || "Từ vựng"}`;
+    }
+
+    const distractors = shuffleArray(pool.filter((c) => c.id !== target.id)).slice(0, 3);
+    const choices = shuffleArray([target, ...distractors]);
+
+    const cols = [10, 33, 56, 77];
+    choices.forEach((cardItem, idx) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `meteor-falling-chip c-${idx % 4}`;
+      chip.textContent = getFullGerman(cardItem);
+      const startX = cols[idx] + (Math.random() * 4 - 2);
+      const startY = 74 + (idx % 2) * 18;
+      const speed = 22 + Math.min(24, streak * 2) + Math.random() * 8; // px / giây
+
+      chip.style.left = `${Math.max(4, Math.min(76, startX))}%`;
+      chip.style.top = `${startY}px`;
+
+      chip.addEventListener("click", () => {
+        if (roundLocked) return;
+        evaluateAnswer(cardItem.id === target.id, getFullGerman(cardItem));
+      });
+
+      arena.appendChild(chip);
+      fallingChips.push({
+        el: chip,
+        y: startY,
+        speed,
+        isCorrect: cardItem.id === target.id
+      });
+    });
+
+    lastTs = performance.now();
+    animFrame = requestAnimationFrame(stepFalling);
+  }
+
+  function evaluateAnswer(isRight, answerLabel) {
+    if (!currentTarget || roundLocked) return;
+    roundLocked = true;
+    stopLoop();
+
+    if (isRight) {
+      score += 10 + streak * 2;
+      streak += 1;
+      progressMap[currentTarget.id] = "known";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+      setMood("happy", "😄 Bắn trúng đích!");
+      playCorrectSound();
+      if (statusMsg) {
+        statusMsg.textContent = `🎯 Trúng rồi! ${getFullGerman(currentTarget)} = ${currentTarget.meaning}`;
+      }
+      const phrase = currentTarget.article
+        ? `${currentTarget.article.split("/")[0]} ${currentTarget.word}`
+        : currentTarget.word;
+      setTimeout(() => speakGerman(phrase, 1.0), 300);
+      setTimeout(() => {
+        if (currentView === "meteor" && lives > 0) {
+          spawnMeteorRound();
+        }
+      }, 1050);
+    } else {
+      streak = 0;
+      lives = Math.max(0, lives - 1);
+      progressMap[currentTarget.id] = "again";
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+      setMood("angry", "😠 Trượt mất rồi!");
+      playHeadShakeSound(true);
+      if (statusMsg) {
+        statusMsg.textContent = `❌ Chưa đúng (${answerLabel || "hết giờ"}). Đáp án: ${getFullGerman(currentTarget)}`;
+      }
+      updateHud();
+
+      if (lives <= 0) {
+        targetBubble.textContent = `🏁 Hết mạng! Tổng điểm của bạn: ${score}`;
+        if (statusMsg) statusMsg.textContent = "Bấm '↻ Ván mới' để chơi lại nhé!";
+        if (inputEl) inputEl.disabled = true;
+      } else {
+        setTimeout(() => {
+          if (currentView === "meteor" && lives > 0) {
+            spawnMeteorRound();
+          }
+        }, 1350);
+      }
+    }
+    updateHud();
+  }
+
+  function stepFalling(now) {
+    if (currentView !== "meteor" || roundLocked) return;
+    const dt = Math.min(0.08, (now - (lastTs || now)) / 1000);
+    lastTs = now;
+
+    const arenaHeight = arena.clientHeight || 290;
+    let correctMissed = false;
+
+    for (const item of fallingChips) {
+      item.y += item.speed * dt;
+      item.el.style.top = `${item.y}px`;
+      if (item.y >= arenaHeight - 44 && item.isCorrect) {
+        correctMissed = true;
+      }
+    }
+
+    if (correctMissed) {
+      evaluateAnswer(false, "từ rơi xuống đáy");
+      return;
+    }
+
+    animFrame = requestAnimationFrame(stepFalling);
+  }
+
+  function handleTypedShot() {
+    if (!currentTarget || roundLocked || !inputEl) return;
+    const typed = normalizeSpaces(inputEl.value).toLowerCase();
+    if (!typed) return;
+
+    const accepted = getAcceptedAnswers(currentTarget).map((a) => a.toLowerCase());
+    const wordOnly = normalizeSpaces(currentTarget.word).toLowerCase();
+    const isHit = accepted.includes(typed) || (!currentTarget.article && typed === wordOnly);
+    evaluateAnswer(isHit, inputEl.value.trim());
+  }
+
+  function startNewMeteorSession() {
+    stopLoop();
+    score = 0;
+    streak = 0;
+    lives = 3;
+    updateHud();
+    spawnMeteorRound();
+  }
+
+  // Hook vào switchView để bật/tắt mini-game khi bấm tab "🚀 Bắn từ vựng"
+  const origSwitchView = window.switchView;
+  window.switchView = function(view) {
+    stopLoop();
+    if (meteorStage) {
+      meteorStage.classList.toggle("hidden", view !== "meteor");
+    }
+    const tabMeteor = document.getElementById("tab-meteor");
+    if (tabMeteor) {
+      tabMeteor.classList.toggle("active", view === "meteor");
+    }
+
+    if (view === "meteor") {
+      currentView = "meteor";
+      elTabFlashcard.classList.remove("active");
+      elTabTyping.classList.remove("active");
+      elTabQuiz.classList.remove("active");
+      elFlashcardStage.classList.add("hidden");
+      elTypingStage.classList.add("hidden");
+      elQuizStage.classList.add("hidden");
+      elMainActions.classList.add("hidden");
+      startNewMeteorSession();
+      return;
+    }
+
+    if (typeof origSwitchView === "function") {
+      origSwitchView(view);
+    }
+  };
+
+  const tabMeteorBtn = document.getElementById("tab-meteor");
+  if (tabMeteorBtn) {
+    tabMeteorBtn.addEventListener("click", () => window.switchView("meteor"));
+  }
+
+  if (fireBtn) fireBtn.addEventListener("click", handleTypedShot);
+  if (inputEl) {
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleTypedShot();
+      }
+    });
+  }
+  if (speakBtn) {
+    speakBtn.addEventListener("click", () => {
+      if (!currentTarget) return;
+      const phrase = currentTarget.article
+        ? `${currentTarget.article.split("/")[0]} ${currentTarget.word}`
+        : currentTarget.word;
+      speakGerman(phrase, 1.0);
+    });
+  }
+  if (restartBtn) restartBtn.addEventListener("click", startNewMeteorSession);
 })();
 
 init();
