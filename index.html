@@ -2004,6 +2004,82 @@ kbd {
   z-index: 6;
 }
 
+  
+/* ================================================================== */
+/* HỒNG TÂM KHÓA MỤC TIÊU & ĐỔI MÀU TỪNG CHỮ CÁI KHI GÕ ĐÚNG         */
+/* ================================================================== */
+.meteor-falling-chip.is-targeted {
+  box-shadow: 0 0 0 3px #fef08a, 0 0 22px 6px rgba(250, 204, 21, 0.72);
+  transform: scale(1.06);
+  z-index: 5;
+}
+
+.meteor-crosshair {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+  animation: crosshairPulse 1.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.meteor-falling-chip.is-targeted::before,
+.meteor-falling-chip.is-targeted::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: #fde047;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.meteor-falling-chip.is-targeted::before {
+  top: -5px;
+  left: -5px;
+  border-width: 2.5px 0 0 2.5px;
+  border-top-left-radius: 6px;
+}
+
+.meteor-falling-chip.is-targeted::after {
+  bottom: -5px;
+  right: -5px;
+  border-width: 0 2.5px 2.5px 0;
+  border-bottom-right-radius: 6px;
+}
+
+@keyframes crosshairPulse {
+  0%, 100% { transform: scale(0.95); }
+  50% { transform: scale(1.16); }
+}
+
+.meteor-falling-chip .de-label {
+  letter-spacing: 0.02em;
+}
+
+.meteor-char-typed {
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(254, 240, 138, 0.95), 0 1px 2px rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 3px;
+  padding: 0 0.5px;
+}
+
+.meteor-char-remaining {
+  opacity: 0.95;
+}
+
   </style>
 </head>
 <body>
@@ -4454,7 +4530,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v2.3";
+const APP_VERSION = "v2.4";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4574,6 +4650,8 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   let streak = 0;
   let lives = 3;
   let activeWords = [];
+  let lockedTargetId = null;
+  let lastTypedLen = 0;
   let animFrame = null;
   let lastTs = 0;
   let spawnTimer = null;
@@ -4591,6 +4669,8 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       item.el.remove();
     });
     activeWords = [];
+    lockedTargetId = null;
+    lastTypedLen = 0;
     arena.querySelectorAll(".meteor-bullet").forEach((b) => b.remove());
   }
 
@@ -4611,6 +4691,64 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       return filteredCards;
     }
     return typeof allCards !== "undefined" ? allCards : [];
+  }
+
+  function escapeHtml(str) {
+    return (str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function renderChipCharacters(entry, matchedCount) {
+    const fullText = getFullGerman(entry.card);
+    const safeMatched = Math.max(0, Math.min(fullText.length, matchedCount));
+    const typedPart = escapeHtml(fullText.slice(0, safeMatched));
+    const restPart = escapeHtml(fullText.slice(safeMatched));
+    const labelEl = entry.el.querySelector(".de-label");
+    if (labelEl) {
+      labelEl.innerHTML =
+        (typedPart ? `<span class="meteor-char-typed">${typedPart}</span>` : "") +
+        `<span class="meteor-char-remaining">${restPart}</span>`;
+    }
+  }
+
+  function getLockedTarget() {
+    const candidates = activeWords.filter((w) => !w.exploded);
+    if (!candidates.length) {
+      lockedTargetId = null;
+      return null;
+    }
+    let current = candidates.find((w) => w.id === lockedTargetId);
+    if (!current) {
+      // Chọn từ đang ở thấp nhất (gần tới lượt nhất) để khóa hồng tâm
+      candidates.sort((a, b) => b.y - a.y);
+      current = candidates[0];
+      lockedTargetId = current.id;
+      lastTypedLen = 0;
+    }
+    return current;
+  }
+
+  function syncTargetCrosshairUI() {
+    const target = getLockedTarget();
+    activeWords.forEach((item) => {
+      const isThisTarget = target && item.id === target.id && !item.exploded;
+      item.el.classList.toggle("is-targeted", Boolean(isThisTarget));
+      const existingCrosshair = item.el.querySelector(".meteor-crosshair");
+      if (isThisTarget) {
+        if (!existingCrosshair) {
+          const badge = document.createElement("span");
+          badge.className = "meteor-crosshair";
+          badge.title = "Mục tiêu đang khóa hồng tâm";
+          badge.textContent = "🎯";
+          item.el.appendChild(badge);
+        }
+      } else {
+        if (existingCrosshair) existingCrosshair.remove();
+        if (!item.exploded) renderChipCharacters(item, 0);
+      }
+    });
   }
 
   function scheduleNextSpawn() {
@@ -4638,15 +4776,15 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     const source = candidates.length ? candidates : pool;
     const cardItem = source[Math.floor(Math.random() * source.length)];
 
+    const fullText = getFullGerman(cardItem);
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = `meteor-falling-chip c-${roundCounter % 4}`;
-    chip.innerHTML = `<span class="de-label">${getFullGerman(cardItem)}</span>`;
+    chip.innerHTML = `<span class="de-label"><span class="meteor-char-remaining">${escapeHtml(fullText)}</span></span>`;
 
     const lanes = [8, 30, 52, 72];
     const laneX = lanes[roundCounter % lanes.length] + (Math.random() * 5 - 2.5);
     const startY = 20;
-    // Rơi chậm hơn nữa để người học thoải mái nhìn và gõ từ
     const speed = 5.5 + Math.min(4.5, streak * 0.2) + Math.random() * 1.8;
 
     chip.style.left = `${Math.max(4, Math.min(74, laneX))}%`;
@@ -4662,24 +4800,28 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       removeTimeout: null
     };
 
+    // Cho phép bấm vào từ khác để chuyển hồng tâm sang từ đó nếu muốn
     chip.addEventListener("click", () => {
-      if (inputEl && !inputEl.disabled) {
-        inputEl.value = getFullGerman(cardItem);
-        inputEl.focus();
-      }
+      if (entry.exploded || !inputEl || inputEl.disabled) return;
+      lockedTargetId = entry.id;
+      inputEl.value = "";
+      lastTypedLen = 0;
+      syncTargetCrosshairUI();
+      inputEl.focus();
     });
 
     arena.appendChild(chip);
     activeWords.push(entry);
+    syncTargetCrosshairUI();
 
     if (statusMsg && lives > 0) {
-      statusMsg.textContent = "Gõ đúng từ tiếng Đức đang rơi rồi nhấn Enter để bắn nổ & xem nghĩa tiếng Việt (3s)!";
+      statusMsg.textContent = "🎯 Gõ từng chữ của từ có hồng tâm — chữ gõ đúng sẽ đổi màu, đổi hết màu là nổ & hiện nghĩa Việt (3s)!";
     }
 
     scheduleNextSpawn();
   }
 
-  function fireBulletAtWord(entry, onHit) {
+  function fireBulletAtWord(entry, isFinalShot, onHit) {
     const arenaRect = arena.getBoundingClientRect();
     const chipRect = entry.el.getBoundingClientRect();
     const cannonRect = cannonEl ? cannonEl.getBoundingClientRect() : null;
@@ -4696,6 +4838,11 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
     const bullet = document.createElement("div");
     bullet.className = "meteor-bullet";
+    if (!isFinalShot) {
+      bullet.style.width = "7px";
+      bullet.style.height = "15px";
+      bullet.style.opacity = "0.85";
+    }
     bullet.style.left = `${startX}px`;
     bullet.style.top = `${startY}px`;
 
@@ -4703,7 +4850,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     bullet.style.transform = `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
     arena.appendChild(bullet);
 
-    const flightMs = 190;
+    const flightMs = isFinalShot ? 180 : 120;
     const t0 = performance.now();
 
     function animateBullet(now) {
@@ -4716,7 +4863,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
         requestAnimationFrame(animateBullet);
       } else {
         bullet.remove();
-        onHit();
+        if (onHit) onHit();
       }
     }
 
@@ -4727,11 +4874,19 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     if (entry.exploded) return;
     entry.exploded = true;
 
+    const existingCrosshair = entry.el.querySelector(".meteor-crosshair");
+    if (existingCrosshair) existingCrosshair.remove();
+    entry.el.classList.remove("is-targeted");
+
+    // Tô sáng toàn bộ chữ đã chuyển màu
+    const fullText = getFullGerman(entry.card);
+    renderChipCharacters(entry, fullText.length);
+
     score += 10 + streak * 2;
     streak += 1;
     progressMap[entry.card.id] = "known";
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
-    setMood("happy", "😄 Đạn bắn trúng!");
+    setMood("happy", "😄 Đã đổi hết màu — Nổ từ chính xác!");
     playCorrectSound();
     updateHud();
 
@@ -4742,7 +4897,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     entry.el.appendChild(viSpan);
 
     if (statusMsg) {
-      statusMsg.textContent = `💥 ${getFullGerman(entry.card)} → ${entry.card.meaning} (hiện 3s rồi biến mất)`;
+      statusMsg.textContent = `💥 ${fullText} → ${entry.card.meaning} (hiện 3s rồi biến mất)`;
     }
 
     const phrase = entry.card.article
@@ -4750,11 +4905,19 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       : entry.card.word;
     speakGerman(phrase, 1.0);
 
+    // Chuyển hồng tâm ngay sang từ tiếp theo đang rơi
+    if (lockedTargetId === entry.id) {
+      lockedTargetId = null;
+      lastTypedLen = 0;
+    }
+    syncTargetCrosshairUI();
+
     entry.removeTimeout = setTimeout(() => {
       entry.el.style.opacity = "0";
       setTimeout(() => {
         entry.el.remove();
         activeWords = activeWords.filter((item) => item.id !== entry.id);
+        syncTargetCrosshairUI();
         scheduleNextSpawn();
       }, 220);
     }, 3000);
@@ -4784,6 +4947,11 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
         streak = 0;
         lives = Math.max(0, lives - 1);
         progressMap[m.card.id] = "again";
+        if (lockedTargetId === m.id) {
+          lockedTargetId = null;
+          lastTypedLen = 0;
+          if (inputEl) inputEl.value = "";
+        }
         m.el.remove();
         activeWords = activeWords.filter((item) => item.id !== m.id);
       }
@@ -4791,6 +4959,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
       setMood("angry", "😠 Có từ rơi xuống đáy!");
       playHeadShakeSound(true);
       updateHud();
+      syncTargetCrosshairUI();
 
       if (lives <= 0) {
         stopLoop();
@@ -4806,28 +4975,62 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     animFrame = requestAnimationFrame(stepFalling);
   }
 
+  // Kiểm tra từng chữ cái ngay khi người học gõ vào ô input
+  function handleLiveCharacterTyping() {
+    if (currentView !== "meteor" || lives <= 0 || !inputEl) return;
+    const target = getLockedTarget();
+    if (!target) return;
+
+    const fullText = getFullGerman(target.card);
+    const rawVal = inputEl.value;
+
+    // Tính số ký tự đầu tiên khớp liên tiếp (không phân biệt hoa/thường để gõ mượt)
+    let matchedCount = 0;
+    const maxCheck = Math.min(rawVal.length, fullText.length);
+    while (
+      matchedCount < maxCheck &&
+      rawVal[matchedCount].toLowerCase() === fullText[matchedCount].toLowerCase()
+    ) {
+      matchedCount++;
+    }
+
+    renderChipCharacters(target, matchedCount);
+
+    // Nếu người dùng vừa gõ thêm ký tự đúng -> bắn tia đạn nhỏ lên chữ đó
+    if (matchedCount > lastTypedLen && matchedCount < fullText.length) {
+      fireBulletAtWord(target, false, null);
+    }
+    lastTypedLen = matchedCount;
+
+    // Khi gõ đúng đến ký tự cuối cùng (toàn bộ từ đã chuyển hết sang màu vàng) -> tự động nổ & hiện tiếng Việt 3s!
+    if (matchedCount === fullText.length && rawVal.length === fullText.length) {
+      inputEl.value = "";
+      lastTypedLen = 0;
+      fireBulletAtWord(target, true, () => explodeAndShowVietnamese(target));
+    }
+  }
+
   function handleTypedShot() {
     if (currentView !== "meteor" || lives <= 0 || !inputEl) return;
+    const target = getLockedTarget();
     const typed = normalizeSpaces(inputEl.value).toLowerCase();
-    if (!typed) return;
+    if (!typed || !target) return;
 
-    const matched = activeWords.find((item) => {
-      if (item.exploded) return false;
-      const accepted = getAcceptedAnswers(item.card).map((a) => a.toLowerCase());
-      const wordOnly = normalizeSpaces(item.card.word).toLowerCase();
-      return accepted.includes(typed) || (!item.card.article && typed === wordOnly);
-    });
+    const accepted = getAcceptedAnswers(target.card).map((a) => a.toLowerCase());
+    const wordOnly = normalizeSpaces(target.card.word).toLowerCase();
+    const isMatch = accepted.includes(typed) || (!target.card.article && typed === wordOnly);
 
-    if (matched) {
+    if (isMatch) {
       inputEl.value = "";
-      fireBulletAtWord(matched, () => explodeAndShowVietnamese(matched));
+      lastTypedLen = 0;
+      fireBulletAtWord(target, true, () => explodeAndShowVietnamese(target));
     } else {
       streak = 0;
       lives = Math.max(0, lives - 1);
-      setMood("minor", "😋 Chưa khớp từ đang rơi!");
+      setMood("minor", "😋 Chưa đúng từ đang khóa hồng tâm!");
       playHeadShakeSound(false);
       if (statusMsg) {
-        statusMsg.textContent = `❌ Chưa khớp từ nào đang rơi với "${inputEl.value.trim()}"`;
+        statusMsg.textContent = `❌ Chưa đúng từ có hồng tâm (${getFullGerman(target)})`;
       }
       updateHud();
       if (lives <= 0) {
@@ -4893,6 +5096,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
   if (fireBtn) fireBtn.addEventListener("click", handleTypedShot);
   if (inputEl) {
+    inputEl.addEventListener("input", handleLiveCharacterTyping);
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -4902,8 +5106,7 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   }
   if (speakBtn) {
     speakBtn.addEventListener("click", () => {
-      const fallingOnly = activeWords.filter((w) => !w.exploded).sort((a, b) => b.y - a.y);
-      const cur = fallingOnly[0]?.card;
+      const cur = getLockedTarget()?.card;
       if (!cur) return;
       const phrase = cur.article
         ? `${cur.article.split("/")[0]} ${cur.word}`
