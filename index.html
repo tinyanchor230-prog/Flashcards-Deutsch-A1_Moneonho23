@@ -1537,6 +1537,59 @@ kbd {
   border-radius: 999px;
 }
 
+  
+.legend-taskbar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.legend-taskbar-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.legend-taskbar-btn:hover,
+.legend-taskbar-btn[aria-expanded="true"] {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.topbar .legend {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 196px;
+}
+
+.topbar .legend .badge {
+  width: 100%;
+  text-align: left;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
   </style>
 </head>
 <body>
@@ -1874,12 +1927,17 @@ kbd {
         <button type="button" class="user-pill-btn logout hidden" id="btn-logout">Đăng xuất</button>
       </div>
 
-      <div class="legend">
-        <span class="badge badge-der">der (Giống đực)</span>
-        <span class="badge badge-die">die (Giống cái)</span>
-        <span class="badge badge-das">das (Giống trung)</span>
-        <span class="badge badge-verb">Verb (Động từ)</span>
-        <span class="badge badge-other">Khác (Adj/Adv...)</span>
+      <div class="legend-taskbar-wrap" id="legend-taskbar-wrap">
+        <button type="button" class="legend-taskbar-btn" id="btn-toggle-legend" aria-expanded="false" aria-controls="legend-popover">
+          🎨 Chú thích màu ▾
+        </button>
+        <div class="legend hidden" id="legend-popover" role="region" aria-label="Chú thích màu giống và từ loại">
+          <span class="badge badge-der">der (Giống đực)</span>
+          <span class="badge badge-die">die (Giống cái)</span>
+          <span class="badge badge-das">das (Giống trung)</span>
+          <span class="badge badge-verb">Verb (Động từ)</span>
+          <span class="badge badge-other">Khác (Adj/Adv...)</span>
+        </div>
       </div>
     </div>
   </header>
@@ -3936,9 +3994,34 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.1";
+const APP_VERSION = "v1.5";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
+
+
+(function setupLegendTaskbarToggle() {
+  const wrap = document.getElementById("legend-taskbar-wrap");
+  const btn = document.getElementById("btn-toggle-legend");
+  const popover = document.getElementById("legend-popover");
+  if (!btn || !popover) return;
+
+  function setOpen(open) {
+    popover.classList.toggle("hidden", !open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = !popover.classList.contains("hidden");
+    setOpen(!isOpen);
+  });
+
+  document.addEventListener("click", (e) => {
+    if (wrap && !wrap.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+})();
 
 init();
 
