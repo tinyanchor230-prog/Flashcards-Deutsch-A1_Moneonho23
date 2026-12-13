@@ -1302,9 +1302,270 @@ kbd {
   transform: translateY(-1px);
 }
 
+  
+/* ================================================================== */
+/* MÀN HÌNH ĐĂNG NHẬP TÀI KHOẢN & ĐỒNG BỘ TIẾN ĐỘ THEO NGƯỜI DÙNG      */
+/* ================================================================== */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.auth-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.25);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: authCardIn 0.25s ease;
+}
+
+@keyframes authCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.auth-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.auth-modal-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.auth-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-close-btn:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.auth-desc {
+  font-size: 0.86rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.auth-tab-btn {
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  background: transparent;
+  cursor: pointer;
+}
+
+.auth-tab-btn.active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.auth-field input {
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.auth-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-error {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.auth-submit-btn {
+  margin-top: 4px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-submit-btn:hover {
+  background: #1d4ed8;
+}
+
+.user-account-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.user-pill-btn {
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.user-pill-btn.logout {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.cloud-config-toggle {
+  font-size: 0.76rem;
+  color: #64748b;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.cloud-config-box {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
   </style>
 </head>
 <body>
+  <!-- ================================================================== -->
+  <!-- CỬA SỔ ĐĂNG NHẬP / ĐĂNG KÝ TÀI KHOẢN HỌC TẬP                        -->
+  <!-- ================================================================== -->
+  <div class="auth-modal-backdrop hidden" id="auth-modal-backdrop" role="dialog" aria-modal="true" aria-label="Đăng nhập tài khoản học tiếng Đức">
+    <div class="auth-modal-card">
+      <div class="auth-modal-header">
+        <div class="auth-modal-title">🔐 Tài khoản học từ vựng</div>
+        <button type="button" class="auth-close-btn" id="btn-close-auth" title="Đóng">✕</button>
+      </div>
+
+      <p class="auth-desc" id="auth-desc">
+        Đăng nhập để lưu riêng tiến độ học, từ đã thuộc và từ cần ôn lại cho tài khoản của bạn trên thiết bị này (hoặc đồng bộ đa thiết bị nếu có cấu hình Cloud).
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="auth-tab-login">Đăng nhập</button>
+        <button type="button" class="auth-tab-btn" id="auth-tab-register">Tạo tài khoản</button>
+      </div>
+
+      <form class="auth-form" id="auth-form">
+        <div class="auth-field" id="auth-name-group" style="display: none;">
+          <label for="auth-name">Tên hiển thị</label>
+          <input type="text" id="auth-name" placeholder="Ví dụ: Minh Anh" autocomplete="name" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email">Email hoặc tên đăng nhập</label>
+          <input type="text" id="auth-email" required placeholder="hocvien@example.com" autocomplete="username" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-password">Mật khẩu</label>
+          <input type="password" id="auth-password" required placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)" autocomplete="current-password" />
+        </div>
+
+        <div class="auth-error hidden" id="auth-error"></div>
+
+        <button type="submit" class="auth-submit-btn" id="auth-submit-btn">Đăng nhập &amp; Tải tiến độ</button>
+      </form>
+
+      <div class="cloud-config-toggle" id="btn-toggle-cloud-cfg">
+        ☁️ Tùy chọn đồng bộ đa thiết bị (Supabase / Firebase - tùy chọn)
+      </div>
+
+      <div class="cloud-config-box hidden" id="cloud-config-box">
+        <div><strong>Chế độ hiện tại:</strong> Lưu theo từng tài khoản trên trình duyệt (hoặc kết nối Supabase REST để lưu đám mây cho mọi thiết bị).</div>
+        <div class="auth-field">
+          <label for="cfg-sb-url">Supabase Project URL (tùy chọn)</label>
+          <input type="text" id="cfg-sb-url" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="auth-field">
+          <label for="cfg-sb-key">Supabase Anon Key (tùy chọn)</label>
+          <input type="text" id="cfg-sb-key" placeholder="eyJhbGciOi..." />
+        </div>
+        <button type="button" class="btn-helper" id="btn-save-cloud-cfg">Lưu cấu hình Cloud</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================================================================== -->
   <!-- MÀN HÌNH INTRO 5 GIÂY: NỀN TỐI DỊU, CHỮ UMLAUT RỰC RÕ, KHÔNG BÓNG  -->
   <!-- ================================================================== -->
@@ -1526,6 +1787,12 @@ kbd {
       <button type="button" class="sound-toggle-btn hidden" id="btn-sound-mode" title="Đổi kiểu âm thanh phản hồi đúng/sai">
         👏😆 Âm thanh: Vỗ tay &amp; Cười
       </button>
+
+      <div class="user-account-bar" id="user-account-bar">
+        <span id="user-badge-text">👤 Khách (chưa đăng nhập)</span>
+        <button type="button" class="user-pill-btn" id="btn-open-auth">Đăng nhập</button>
+        <button type="button" class="user-pill-btn logout hidden" id="btn-logout">Đăng xuất</button>
+      </div>
 
       <div class="legend">
         <span class="badge badge-der">der (Giống đực)</span>
@@ -3319,6 +3586,316 @@ async function init() {
 
   // Bắt đầu đếm ngược 5 giây ngay khi mở trang
   startIntro();
+})();
+
+
+// ============================================================================
+// HỆ THỐNG ĐĂNG NHẬP & LƯU TIẾN ĐỘ HỌC THEO TÀI KHOẢN NGƯỜI DÙNG
+// ============================================================================
+(function setupUserAccountSystem() {
+  const USERS_DB_KEY = "deutsch_flashcards_users_db_v1";
+  const SESSION_KEY = "deutsch_flashcards_active_user_v1";
+  const CLOUD_CFG_KEY = "deutsch_flashcards_cloud_cfg_v1";
+  const BASE_STORAGE_KEY = "deutsch_flashcards_progress_v1";
+
+  const backdrop = document.getElementById("auth-modal-backdrop");
+  const closeBtn = document.getElementById("btn-close-auth");
+  const openAuthBtn = document.getElementById("btn-open-auth");
+  const logoutBtn = document.getElementById("btn-logout");
+  const userBadgeText = document.getElementById("user-badge-text");
+
+  const tabLogin = document.getElementById("auth-tab-login");
+  const tabRegister = document.getElementById("auth-tab-register");
+  const nameGroup = document.getElementById("auth-name-group");
+  const authForm = document.getElementById("auth-form");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+  const authError = document.getElementById("auth-error");
+
+  const toggleCloudBtn = document.getElementById("btn-toggle-cloud-cfg");
+  const cloudBox = document.getElementById("cloud-config-box");
+  const sbUrlInput = document.getElementById("cfg-sb-url");
+  const sbKeyInput = document.getElementById("cfg-sb-key");
+  const saveCloudBtn = document.getElementById("btn-save-cloud-cfg");
+
+  let authMode = "login"; // "login" | "register"
+
+  function hashPassword(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "h_" + (h >>> 0).toString(16);
+  }
+
+  function getUsersDb() {
+    try {
+      return JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveUsersDb(db) {
+    localStorage.setItem(USERS_DB_KEY, JSON.stringify(db));
+  }
+
+  function getCurrentUser() {
+    try {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    } catch {
+      return null;
+    }
+  }
+
+  function setCurrentUser(userObj) {
+    if (userObj) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+    } else {
+      localStorage.removeItem(SESSION_KEY);
+    }
+  }
+
+  function getCloudConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  async function pullCloudProgress(userEmail) {
+    const cfg = getCloudConfig();
+    if (!cfg.url || !cfg.key) return null;
+    try {
+      const endpoint = `${cfg.url.replace(/\/$/, "")}/rest/v1/flashcard_progress?user_email=eq.${encodeURIComponent(userEmail)}&select=progress_json`;
+      const res = await fetch(endpoint, {
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`
+        }
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].progress_json) {
+        return typeof rows[0].progress_json === "string"
+          ? JSON.parse(rows[0].progress_json)
+          : rows[0].progress_json;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function pushCloudProgress(userEmail, dataObj) {
+    const cfg = getCloudConfig();
+    if (!cfg.url || !cfg.key) return;
+    try {
+      const endpoint = `${cfg.url.replace(/\/$/, "")}/rest/v1/flashcard_progress?on_conflict=user_email`;
+      await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates"
+        },
+        body: JSON.stringify([{
+          user_email: userEmail,
+          progress_json: dataObj,
+          updated_at: new Date().toISOString()
+        }])
+      });
+    } catch {
+      // Bỏ qua lỗi mạng tạm thời
+    }
+  }
+
+  async function applyUserSession(user) {
+    if (user && user.email) {
+      userBadgeText.textContent = `👤 ${user.name || user.email}`;
+      openAuthBtn.textContent = "Đổi tài khoản";
+      logoutBtn.classList.remove("hidden");
+
+      const usersDb = getUsersDb();
+      let userProg = usersDb[user.email]?.progress || {};
+
+      const cloudProg = await pullCloudProgress(user.email);
+      if (cloudProg && Object.keys(cloudProg).length > 0) {
+        userProg = { ...userProg, ...cloudProg };
+      }
+
+      progressMap = userProg;
+      localStorage.setItem(BASE_STORAGE_KEY, JSON.stringify(progressMap));
+    } else {
+      userBadgeText.textContent = "👤 Khách (chưa đăng nhập)";
+      openAuthBtn.textContent = "Đăng nhập";
+      logoutBtn.classList.add("hidden");
+      progressMap = {};
+      localStorage.setItem(BASE_STORAGE_KEY, JSON.stringify(progressMap));
+    }
+
+    if (typeof applyFilters === "function") {
+      applyFilters();
+    }
+  }
+
+  // Bọc lại localStorage.setItem cho khóa tiến độ để tự động lưu theo tài khoản & Cloud
+  const nativeSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(key, value) {
+    nativeSetItem(key, value);
+    if (key === BASE_STORAGE_KEY) {
+      const curUser = getCurrentUser();
+      if (curUser && curUser.email) {
+        try {
+          const parsed = JSON.parse(value || "{}");
+          const db = getUsersDb();
+          if (!db[curUser.email]) {
+            db[curUser.email] = { name: curUser.name || curUser.email, progress: {} };
+          }
+          db[curUser.email].progress = parsed;
+          saveUsersDb(db);
+          pushCloudProgress(curUser.email, parsed);
+        } catch {
+          // Bỏ qua
+        }
+      }
+    }
+  };
+
+  function setAuthTab(mode) {
+    authMode = mode;
+    authError.classList.add("hidden");
+    authError.textContent = "";
+    if (mode === "login") {
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      nameGroup.style.display = "none";
+      authSubmitBtn.textContent = "Đăng nhập & Tải tiến độ";
+    } else {
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      nameGroup.style.display = "flex";
+      authSubmitBtn.textContent = "Đăng ký tài khoản mới";
+    }
+  }
+
+  function showAuthError(msg) {
+    authError.textContent = msg;
+    authError.classList.remove("hidden");
+  }
+
+  function openAuthModal(forceMode = "login") {
+    setAuthTab(forceMode);
+    const cfg = getCloudConfig();
+    if (sbUrlInput) sbUrlInput.value = cfg.url || "";
+    if (sbKeyInput) sbKeyInput.value = cfg.key || "";
+    if (backdrop) backdrop.classList.remove("hidden");
+  }
+
+  function closeAuthModal() {
+    if (backdrop) backdrop.classList.add("hidden");
+  }
+
+  if (tabLogin) tabLogin.addEventListener("click", () => setAuthTab("login"));
+  if (tabRegister) tabRegister.addEventListener("click", () => setAuthTab("register"));
+  if (openAuthBtn) openAuthBtn.addEventListener("click", () => openAuthModal("login"));
+  if (closeBtn) closeBtn.addEventListener("click", closeAuthModal);
+
+  if (backdrop) {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeAuthModal();
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      setCurrentUser(null);
+      await applyUserSession(null);
+      openAuthModal("login");
+    });
+  }
+
+  if (toggleCloudBtn && cloudBox) {
+    toggleCloudBtn.addEventListener("click", () => {
+      cloudBox.classList.toggle("hidden");
+    });
+  }
+
+  if (saveCloudBtn) {
+    saveCloudBtn.addEventListener("click", () => {
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+        url: (sbUrlInput?.value || "").trim(),
+        key: (sbKeyInput?.value || "").trim()
+      }));
+      alert("Đã lưu cấu hình đồng bộ Cloud.");
+    });
+  }
+
+  if (authForm) {
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+
+      const email = (document.getElementById("auth-email")?.value || "").trim().toLowerCase();
+      const password = document.getElementById("auth-password")?.value || "";
+      const displayName = (document.getElementById("auth-name")?.value || "").trim();
+
+      if (!email || password.length < 4) {
+        showAuthError("Vui lòng nhập email/tên đăng nhập và mật khẩu tối thiểu 4 ký tự.");
+        return;
+      }
+
+      const db = getUsersDb();
+      const passHash = hashPassword(password);
+
+      if (authMode === "register") {
+        if (db[email]) {
+          showAuthError("Tài khoản này đã tồn tại. Hãy chuyển sang tab Đăng nhập.");
+          return;
+        }
+        db[email] = {
+          name: displayName || email.split("@")[0],
+          passHash,
+          progress: {}
+        };
+        saveUsersDb(db);
+        const sessionObj = { email, name: db[email].name };
+        setCurrentUser(sessionObj);
+        closeAuthModal();
+        await applyUserSession(sessionObj);
+      } else {
+        const existing = db[email];
+        if (!existing) {
+          showAuthError("Chưa có tài khoản này. Hãy bấm 'Tạo tài khoản' để đăng ký.");
+          return;
+        }
+        if (existing.passHash !== passHash) {
+          showAuthError("Mật khẩu không chính xác.");
+          return;
+        }
+        const sessionObj = { email, name: existing.name || email };
+        setCurrentUser(sessionObj);
+        closeAuthModal();
+        await applyUserSession(sessionObj);
+      }
+    });
+  }
+
+  // Khi mở trang: nếu chưa đăng nhập sẽ hiển thị cửa sổ đăng nhập ngay sau khi intro kết thúc (hoặc mở sẵn)
+  const initialUser = getCurrentUser();
+  if (initialUser && initialUser.email) {
+    applyUserSession(initialUser);
+  } else {
+    progressMap = {};
+    nativeSetItem(BASE_STORAGE_KEY, "{}");
+    setTimeout(() => {
+      if (!getCurrentUser()) {
+        openAuthModal("login");
+      }
+    }, 5200);
+  }
 })();
 
 init();
