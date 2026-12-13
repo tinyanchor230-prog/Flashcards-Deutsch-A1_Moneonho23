@@ -1711,6 +1711,68 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+  
+/* ================================================================== */
+/* CHUYỂN ĐỘNG THỈNH THOẢNG CHO MẮT & MIỆNG TRÊN NỀN BIỂU CẢM       */
+/* ================================================================== */
+.mood-slide svg circle:nth-of-type(2),
+.mood-slide svg circle:nth-of-type(5) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgPupilOccasionalLook 5.8s ease-in-out infinite;
+}
+
+.mood-slide svg g[transform*="translate(720"] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgMouthOccasionalMove 4.6s ease-in-out infinite;
+}
+
+.mood-slide svg g > circle:nth-of-type(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgAngryPupilMove 4.2s ease-in-out infinite;
+}
+
+@keyframes bgPupilOccasionalLook {
+  0%, 74%, 100% {
+    transform: translate(0px, 0px);
+  }
+  78% {
+    transform: translate(-18px, -10px);
+  }
+  84% {
+    transform: translate(16px, 8px);
+  }
+  90% {
+    transform: translate(6px, -6px);
+  }
+}
+
+@keyframes bgAngryPupilMove {
+  0%, 72%, 100% {
+    transform: translate(0px, 0px);
+  }
+  77% {
+    transform: translate(-14px, 6px);
+  }
+  85% {
+    transform: translate(14px, -4px);
+  }
+}
+
+@keyframes bgMouthOccasionalMove {
+  0%, 76%, 100% {
+    transform: translate(720px, 695px) scale(1.9) rotate(0deg);
+  }
+  80% {
+    transform: translate(720px, 691px) scale(1.96) rotate(-2.5deg);
+  }
+  86% {
+    transform: translate(720px, 699px) scale(1.86) rotate(2.5deg);
+  }
+}
+
   </style>
 </head>
 <body>
@@ -4122,7 +4184,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.8";
+const APP_VERSION = "v1.9";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4169,6 +4231,57 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
   window.addEventListener("resize", updateCardScale, { passive: true });
   window.addEventListener("orientationchange", updateCardScale, { passive: true });
   updateCardScale();
+})();
+
+
+(function setupOccasionalMoodFaceMotion() {
+  const slides = Array.from(document.querySelectorAll(".mood-slide"));
+  if (!slides.length) return;
+
+  function triggerOccasionalTwitch() {
+    const activeSlide = slides.find((s) => {
+      const cls = Array.from(s.classList).find((c) => c.startsWith("mood-slide-"));
+      if (!cls) return false;
+      const moodName = cls.replace("mood-slide-", "");
+      return document.getElementById("workspace-wrapper")?.classList.contains(`mood-${moodName}`);
+    });
+    if (!activeSlide) return;
+
+    const svg = activeSlide.querySelector("svg");
+    if (!svg) return;
+
+    const pupils = Array.from(svg.querySelectorAll("circle")).filter((c) => {
+      const r = parseFloat(c.getAttribute("r") || "0");
+      return r > 50 && r < 95;
+    });
+    const mouths = Array.from(svg.querySelectorAll('g[transform*="translate(720"]'));
+
+    const dx = ((Math.random() * 2 - 1) * 18).toFixed(1);
+    const dy = ((Math.random() * 2 - 1) * 12).toFixed(1);
+    const mouthDy = ((Math.random() * 2 - 1) * 6).toFixed(1);
+    const mouthRot = ((Math.random() * 2 - 1) * 3).toFixed(1);
+
+    pupils.forEach((p) => {
+      p.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)";
+      p.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+
+    mouths.forEach((m) => {
+      m.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)";
+      m.style.transform = `translate(720px, ${695 + parseFloat(mouthDy)}px) scale(1.9) rotate(${mouthRot}deg)`;
+    });
+
+    setTimeout(() => {
+      pupils.forEach((p) => {
+        p.style.transform = "translate(0px, 0px)";
+      });
+      mouths.forEach((m) => {
+        m.style.transform = "translate(720px, 695px) scale(1.9) rotate(0deg)";
+      });
+    }, 1150);
+  }
+
+  setInterval(triggerOccasionalTwitch, 3200);
 })();
 
 init();
