@@ -2080,6 +2080,101 @@ kbd {
   opacity: 0.95;
 }
 
+  
+/* ================================================================== */
+/* BẢNG MÀU FILLCOLOR RIÊNG CHO TỪNG NÚT TRÊN THANH CHUYỂN CHẾ ĐỘ   */
+/* ================================================================== */
+.view-switcher {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 6px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+}
+
+.view-switcher .tab-btn {
+  position: relative;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: all 0.18s ease;
+}
+
+/* Fillcolor 1: Chế độ Lật thẻ -> Bảng xanh ngọc / xanh dương dịu */
+#tab-flashcard {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+#tab-flashcard.active {
+  background-color: #0284c7;
+  color: #ffffff;
+  border-color: #0369a1;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+}
+
+/* Fillcolor 2: Mặt Gõ kiểm tra -> Bảng tím oải hương */
+#tab-typing {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+  border-color: #d8b4fe;
+}
+#tab-typing.active {
+  background-color: #7e22ce;
+  color: #ffffff;
+  border-color: #581c87;
+  box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3);
+}
+
+/* Fillcolor 3: Trắc nghiệm ngay -> Bảng vàng hổ phách */
+#tab-quiz {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+#tab-quiz.active {
+  background-color: #d97706;
+  color: #ffffff;
+  border-color: #92400e;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+}
+
+/* Fillcolor 4: Bắn từ vựng -> Bảng hồng san hô / đỏ cam */
+#tab-meteor {
+  background-color: #ffe4e6;
+  color: #be123c;
+  border-color: #fda4af;
+}
+#tab-meteor.active {
+  background-color: #e11d48;
+  color: #ffffff;
+  border-color: #9f1239;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
+}
+
+/* Khi đổi chế độ hoặc bấm từng tab, đồng bộ màu fillcolor cho vùng chuyển chế độ */
+.view-switcher.palette-flashcard {
+  background: linear-gradient(90deg, #e0f2fe 0%, #f0f9ff 100%);
+  border: 1.5px solid #7dd3fc;
+}
+
+.view-switcher.palette-typing {
+  background: linear-gradient(90deg, #f3e8ff 0%, #faf5ff 100%);
+  border: 1.5px solid #d8b4fe;
+}
+
+.view-switcher.palette-quiz {
+  background: linear-gradient(90deg, #fef3c7 0%, #fffbeb 100%);
+  border: 1.5px solid #fcd34d;
+}
+
+.view-switcher.palette-meteor {
+  background: linear-gradient(90deg, #ffe4e6 0%, #fff1f2 100%);
+  border: 1.5px solid #fda4af;
+}
+
   </style>
 </head>
 <body>
@@ -4530,7 +4625,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v2.4";
+const APP_VERSION = "v2.5";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -5115,6 +5210,43 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     });
   }
   if (restartBtn) restartBtn.addEventListener("click", startNewMeteorSession);
+})();
+
+
+(function setupSwitcherFillcolorPalette() {
+  const switcher = document.querySelector(".view-switcher");
+  if (!switcher) return;
+
+  const paletteClasses = [
+    "palette-flashcard",
+    "palette-typing",
+    "palette-quiz",
+    "palette-meteor"
+  ];
+
+  function applyPalette(viewName) {
+    switcher.classList.remove(...paletteClasses);
+    const key = ["flashcard", "typing", "quiz", "meteor"].includes(viewName)
+      ? viewName
+      : "flashcard";
+    switcher.classList.add(`palette-${key}`);
+  }
+
+  const origSwitch = window.switchView;
+  if (typeof origSwitch === "function") {
+    window.switchView = function(view) {
+      origSwitch(view);
+      applyPalette(view);
+    };
+  }
+
+  switcher.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyPalette(btn.dataset.view || "flashcard");
+    });
+  });
+
+  applyPalette(typeof currentView !== "undefined" ? currentView : "flashcard");
 })();
 
 init();
