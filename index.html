@@ -2097,7 +2097,7 @@ kbd {
         👏😆 Âm thanh: Vỗ tay &amp; Cười
       </button>
 
-      <div class="device-switcher-wrap" id="device-switcher-wrap" title="Tùy chỉnh giao diện theo thiết bị đang dùng">
+      <div class="device-switcher-wrap hidden" id="device-switcher-wrap" aria-hidden="true">
         <button type="button" class="device-mode-btn active" data-device="auto">✨ Tự động</button>
         <button type="button" class="device-mode-btn" data-device="phone">📱 Điện thoại</button>
         <button type="button" class="device-mode-btn" data-device="ipad">📟 iPad</button>
@@ -4177,7 +4177,7 @@ async function init() {
 })();
 
 
-const APP_VERSION = "v1.6";
+const APP_VERSION = "v1.7";
 const elAppVersion = document.getElementById("app-version");
 if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
@@ -4207,14 +4207,11 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 })();
 
 
-(function setupDeviceLayoutMode() {
-  const DEVICE_PREF_KEY = "deutsch_flashcards_device_mode_v1";
-  const switcher = document.getElementById("device-switcher-wrap");
+(function setupAutoDeviceDetection() {
   const workspace = document.getElementById("workspace-wrapper");
   const introOverlay = document.getElementById("intro-overlay");
-  if (!switcher || !workspace) return;
+  if (!workspace) return;
 
-  const buttons = Array.from(switcher.querySelectorAll(".device-mode-btn"));
   const modeClasses = [
     "device-auto",
     "device-auto-phone",
@@ -4224,48 +4221,29 @@ if (elAppVersion) elAppVersion.textContent = APP_VERSION;
     "device-desktop"
   ];
 
-  function getAutoBucketClass() {
-    const w = window.innerWidth || 1280;
-    if (w <= 640) return "device-auto-phone";
-    if (w <= 1024) return "device-auto-tablet";
+  function detectDeviceBucket() {
+    const w = Math.min(window.innerWidth || 1280, document.documentElement.clientWidth || 1280);
+    const ua = navigator.userAgent || "";
+    const isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isPhoneUA = /Android.*Mobile|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+
+    if (isPhoneUA || w <= 640) return "device-auto-phone";
+    if (isIPad || w <= 1024) return "device-auto-tablet";
     return "device-desktop";
   }
 
-  function applyDeviceMode(mode) {
-    localStorage.setItem(DEVICE_PREF_KEY, mode);
-    buttons.forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.device === mode);
-    });
-
+  function applyAutoLayout() {
+    const bucket = detectDeviceBucket();
     workspace.classList.remove(...modeClasses);
     if (introOverlay) introOverlay.classList.remove(...modeClasses);
 
-    if (mode === "auto") {
-      const bucket = getAutoBucketClass();
-      workspace.classList.add("device-auto", bucket);
-      if (introOverlay) introOverlay.classList.add("device-auto", bucket);
-    } else {
-      const cls = `device-${mode}`;
-      workspace.classList.add(cls);
-      if (introOverlay) introOverlay.classList.add(cls);
-    }
+    workspace.classList.add("device-auto", bucket);
+    if (introOverlay) introOverlay.classList.add("device-auto", bucket);
   }
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      applyDeviceMode(btn.dataset.device || "auto");
-    });
-  });
-
-  window.addEventListener("resize", () => {
-    const saved = localStorage.getItem(DEVICE_PREF_KEY) || "auto";
-    if (saved === "auto") {
-      applyDeviceMode("auto");
-    }
-  }, { passive: true });
-
-  const initialMode = localStorage.getItem(DEVICE_PREF_KEY) || "auto";
-  applyDeviceMode(initialMode);
+  window.addEventListener("resize", applyAutoLayout, { passive: true });
+  window.addEventListener("orientationchange", applyAutoLayout, { passive: true });
+  applyAutoLayout();
 })();
 
 init();
