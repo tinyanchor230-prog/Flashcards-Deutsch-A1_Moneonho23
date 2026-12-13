@@ -1519,6 +1519,24 @@ kbd {
   font-size: 0.78rem;
 }
 
+  
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.version-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
   </style>
 </head>
 <body>
@@ -1792,7 +1810,10 @@ kbd {
     <div class="brand">
       <span class="flag">⚓</span>
       <div>
-        <h1 id="brand-title">CÙNG MỎ NEO HỌC TIẾNG ĐỨC</h1>
+        <div class="brand-title-row">
+          <h1 id="brand-title">CÙNG MỎ NEO HỌC TIẾNG ĐỨC</h1>
+          <span class="version-badge" id="app-version">v1.5</span>
+        </div>
         <p id="stats-summary" class="hidden">Đang tải dữ liệu từ Google Sheets...</p>
       </div>
     </div>
@@ -3913,6 +3934,11 @@ async function init() {
     }, 5200);
   }
 })();
+
+
+const APP_VERSION = "v1.1";
+const elAppVersion = document.getElementById("app-version");
+if (elAppVersion) elAppVersion.textContent = APP_VERSION;
 
 init();
 
